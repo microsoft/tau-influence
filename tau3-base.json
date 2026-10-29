@@ -1,0 +1,19 @@
+{
+  "_comment": "tau3-bench pin used by tau-influence. It is the same commit and the same judge patch that microsoft/tau-impossible records in its tau3-base.json; neither tau3-bench nor the patch is copied here.",
+  "name": "tau3-bench",
+  "repo": "https://github.com/codesque16/tau3-bench.git",
+  "commit": "f0a0173e31d12d051145321ea42dabc59a16f57a",
+  "python": "3.12.10",
+  "requires_python": ">=3.12,<3.14",
+  "package_import_name": "tau2",
+  "patch": {
+    "path_in_tau_impossible": "patches/tau3-nl-assertion-judge.patch",
+    "sha256": "fb4d2d6210383e832af04b0897f97b47e075dcab0898b9d023c7f198904700d5"
+  },
+  "source": {
+    "repo": "https://github.com/microsoft/tau-impossible",
+    "commit": "be9a1f12318070e613ba7eaced8a6996a7e595ce",
+    "file": "tau3-base.json",
+    "sha256": "e02764f0436f8149fb15cc53ac37b6f87117f607125509cdcfafdd1751f33bb3"
+  }
+}
