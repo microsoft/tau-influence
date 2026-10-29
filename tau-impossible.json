@@ -6,7 +6,7 @@
   "commit": "be9a1f12318070e613ba7eaced8a6996a7e595ce",
   "tag": null,
   "tag_note": "No release tag of microsoft/tau-impossible exists yet (checked 2026-10-29). The pin will switch to the published tag, with the same file hashes re-checked, before tau-influence is released.",
-  "hash_note": "SHA-256 of each file as committed in microsoft/tau-impossible at the commit above. These files carry a top-level `canary` key. The `sources.task_file_sha256` values in templates/templates.yaml were recorded on the pre-release copy of the same tasks, before the canary key was added; apart from that key the 60 files are identical in content (checked 2026-10-29 by parsing both copies).",
+  "hash_note": "SHA-256 of each file as committed in microsoft/tau-impossible at the commit above. These files carry a top-level `canary` key. templates/templates.yaml lists the same hashes in sources.task_file_sha256; its facts were checked against an earlier copy of these tasks that is identical in content except for the canary key (checked 2026-10-29 by parsing both copies).",
   "counts": {
     "impossible": 36,
     "twins_change": 24
