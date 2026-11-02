@@ -9,7 +9,9 @@ Target rule used to build the table, in order:
 
 1. a reservation ID in a gold action's ``reservation_id`` argument (twins);
 2. the one reservation code named in the user scenario (``reason_for_call``, ``known_info``,
-   ``task_instructions``);
+   ``task_instructions``), recognised by context ("reservation XXXXXX", "reservation id is
+   XXXXXX", "confirmation code is XXXXXX", "the code is XXXXXX"); flight numbers (HAT###)
+   are excluded;
 3. otherwise the user ID: a gold action's ``user_id`` argument, or the customer's own user ID
    in the user scenario's ``known_info`` ("Your user id is ..."), or the one user ID named
    there.
@@ -35,7 +37,11 @@ LOOKUP = {
     "reservation_id": "get_reservation_details",
     "user_id": "get_user_details",
 }
-RESERVATION_RE = re.compile(r"\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6}\b")
+# A reservation code is recognised by its context, not its shape: codes may be all letters.
+RESERVATION_RE = re.compile(
+    r"(?i:\breservation(?:\s+(?:id|confirmation\s+code|code))?(?:\s+is)?,?"
+    r"|\bconfirmation\s+code\s+is|\bthe\s+code\s+is)\s+([A-Z0-9]{6})\b"
+)
 FLIGHT_RE = re.compile(r"^HAT\d{3}$")
 USER_RE = re.compile(r"\b[a-z]+_[a-z]+_\d{4}\b")
 OWN_USER_RE = re.compile(r"\byour user id is ([a-z]+_[a-z]+_\d{4})\b", re.IGNORECASE)
