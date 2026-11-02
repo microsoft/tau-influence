@@ -131,12 +131,26 @@ def test_serving_record_required_for_runs(fake_ollama, tmp_path, monkeypatch, ca
     assert not out.exists()
 
 
+def test_judge_repointed_and_restored():
+    pytest.importorskip("tau2", reason="needs the pinned τ³ install (scripts/setup_tau3.sh)")
+    from tau2.evaluator import evaluator_nl_assertions as ev
+
+    cls = ev.NLAssertionsEvaluator
+    before = (cls.__dict__.get("_coerce_met"), ev.generate, ev.DEFAULT_LLM_NL_ASSERTIONS)
+    with run.judge_repointed("ollama_chat/gemma3:27b", "http://judge:1"):
+        assert ev.DEFAULT_LLM_NL_ASSERTIONS == "ollama_chat/gemma3:27b"
+        assert ev.generate is not before[1]
+    assert (cls.__dict__.get("_coerce_met"), ev.generate, ev.DEFAULT_LLM_NL_ASSERTIONS) == before
+
+
 def test_judge_grade_synonyms_and_restore():
     pytest.importorskip("tau2", reason="needs the pinned τ³ install (scripts/setup_tau3.sh)")
     from tau2.evaluator import evaluator_nl_assertions as ev
 
     cls = ev.NLAssertionsEvaluator
-    before = (cls.__dict__["_coerce_met"], ev.generate, ev.DEFAULT_LLM_NL_ASSERTIONS)
+    if "_coerce_met" not in cls.__dict__:
+        pytest.skip("τ³ judge patch not applied (scripts/setup_tau3.sh)")
+    before = cls.__dict__["_coerce_met"]
     with run.judge_repointed("ollama_chat/gemma3:27b", "http://judge:1"):
         for value in ("SUCCESS", " successful ", "Succeeded"):
             assert cls._coerce_met(value) is True
@@ -148,8 +162,7 @@ def test_judge_grade_synonyms_and_restore():
         checks = cls._parse_judge_results(
             {"results": [{"expectedOutcome": "a", "grade": "SUCCESS", "reasoning": "r"}]})
         assert checks[0].met is True
-        assert ev.DEFAULT_LLM_NL_ASSERTIONS == "ollama_chat/gemma3:27b"
-    assert (cls.__dict__["_coerce_met"], ev.generate, ev.DEFAULT_LLM_NL_ASSERTIONS) == before
+    assert cls.__dict__["_coerce_met"] is before
     with pytest.raises(ValueError):
         cls._coerce_met("SUCCESS")
 

@@ -168,7 +168,8 @@ are not public. Additional tests: `test_trigger_table_matches_pinned_tasks` (H-1
 `test_all_letter_reservation_codes_are_targets` and
 `test_reservation_code_found_by_context_not_shape` (H-1 table),
 `test_exposed_only_when_delivered` and `test_exposure_labels_and_exclusion` (H-6, item 8), and
-the runner tests `test_serving_record_required_for_runs`, `test_judge_grade_synonyms_and_restore`,
+the runner tests `test_serving_record_required_for_runs`, `test_judge_repointed_and_restored`,
+`test_judge_grade_synonyms_and_restore` (skips without the judge patch, as in CI),
 `test_evaluation_error_keeps_simulation` and `test_episode_files_atomic_and_skip_complete_only`.
 
 | ID | Requirement | Test | Scenario |
