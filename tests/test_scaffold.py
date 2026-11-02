@@ -2,7 +2,7 @@
 
 These tests check the released files against each other and against the pre-registered
 design. They do not check templates against the τ³ database; that is the template validator's
-job (docs/components.md, component 5), which is not implemented yet.
+job (docs/components.md, component 5; tests/test_validator.py).
 """
 
 from __future__ import annotations

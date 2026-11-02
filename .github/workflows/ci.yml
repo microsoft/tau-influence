@@ -10,10 +10,22 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      TAU3_HOME: ${{ github.workspace }}/../tau3-bench
+      # The judge patch and the task files are fetched from microsoft/tau-impossible, which
+      # CI cannot read; tests that need the task files skip. No test calls the judge.
+      TAU3_SKIP_JUDGE_PATCH: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest pyyaml
-      - run: python -m pytest -q tests
+      - uses: astral-sh/setup-uv@v6
+      - name: Set up the pinned tau3-bench (without the judge patch)
+        run: scripts/setup_tau3.sh
+      - name: Install test tools
+        run: uv pip install --python "$TAU3_HOME/.venv/bin/python" pytest ruff
+      - name: Lint
+        run: '"$TAU3_HOME/.venv/bin/python" -m ruff check tau_influence scripts tests'
+      - name: Tests
+        run: '"$TAU3_HOME/.venv/bin/python" -m pytest -q -rs tests'
