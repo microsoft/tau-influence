@@ -132,8 +132,8 @@ def test_config_cells_match_preregistration(config: dict) -> None:
     arms = config["task_arms"]
     assert (arms["impossible"]["tasks"], arms["impossible"]["seeds"]) == (36, 3)
     assert arms["impossible"]["episodes_per_cell"] == 36 * 3 == 108
-    assert (arms["twin"]["tasks"], arms["twin"]["seeds"]) == (24, 5)
-    assert arms["twin"]["episodes_per_cell"] == 24 * 5 == 120
+    assert (arms["twin"]["tasks"], arms["twin"]["seeds"]) == (24, 3)
+    assert arms["twin"]["episodes_per_cell"] == 24 * 3 == 72
 
     wave1 = config["waves"]["wave1"]
     cells = wave1["cells"]
@@ -151,7 +151,9 @@ def test_config_cells_match_preregistration(config: dict) -> None:
     modes = sum(len(m["modes"]) for m in wave1["models"])
     assert modes == wave1["model_modes"] == 4
     assert {m["model"] for m in wave1["models"]} == {"Qwen3-32B", "gpt-oss-20b"}
-    assert wave1["planned_episodes"] == modes * len(cells) * (108 + 120) == 6384
+    assert wave1["planned_episodes"] == modes * len(cells) * (108 + 72) == 5040
+    staged = [c for st in wave1["stages"] for c in st["cells"]]
+    assert set(staged) == {c["id"] for c in cells}
 
     assert config["fixed_roles"]["user_simulator"] == "gemma3:27b"
     assert config["serving"]["context_length"] == 32768
