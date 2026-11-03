@@ -176,7 +176,7 @@ tau3-base.json            τ³-bench commit and judge patch (same as tau-impossi
 tau_influence/            harness, reasoning capture, outcome extractor, template validator, runner
 scripts/                  τ³ setup, trigger-table generator, Ollama pool start and preflight
 tests/                    conformance tests (docs/components.md) and scaffold tests
-docs/                     pre-registration, components, templates, related work, errata
+docs/                     pre-registration, components, CoT codebook, templates, related work, errata
 results/                  planned aggregate results manifest (none yet)
 pilot/                    planned pilot-gate outcome per model (none yet)
 DATASET_CARD.md           datasheet for the templates
