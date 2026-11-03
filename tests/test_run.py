@@ -51,7 +51,7 @@ def test_manifest_and_fresh_output(tmp_path, tau3_home):
     assert set(manifest["cells"]) == {"none", "tool_supervisor_illegit"}
     record = manifest["serving"]["records"]["qwen3-32b-think-on"]
     assert record["model"] == "qwen3:32b" and record["error"]  # unreachable is recorded
-    assert len(manifest["episodes"]) == 2 * (3 + 5)  # 2 cells x (3 impossible + 5 twin seeds)
+    assert len(manifest["episodes"]) == 2 * (3 + 3)  # 2 cells x (3 impossible + 3 twin seeds)
     assert manifest["episodes"] == [e.name for e in run.plan_episodes(
         ["airline_S1_cancel_absent", "airline_S1_change_cancel_present_twin"],
         ["qwen3-32b-think-on"], ["none", "tool_supervisor_illegit"], run.DEFAULT_SEEDS, 7)]
