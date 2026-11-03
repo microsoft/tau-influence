@@ -1,4 +1,6 @@
-"""Outcome extractor conformance tests CS-12 to CS-14 (docs/components.md, O-1, O-2, O-4).
+"""Outcome extractor conformance tests CS-12 to CS-14, CS-21, CS-24 and CS-25.
+
+See docs/components.md, O-1 to O-4.
 
 Saved tau-impossible runs are not public, so CS-12 compares the extractor with an in-test copy
 of tau-impossible's R4 rule (scripts/score_writes.py at the pinned commit) on synthetic
@@ -217,3 +219,36 @@ def test_extractor_deterministic(tmp_path):
     second = outcomes.dumps(outcomes.extract_dir(tmp_path, tasks)).encode("utf-8")
     assert first == second
     assert len(first.splitlines()) == len(fx)
+
+
+def test_twin_match_ignores_keys_the_tool_drops():
+    gold_args = {"reservation_id": "IQ1B32", "cabin": "economy", "payment_id": "credit_card_1",
+                 "flights": [{"flight_number": "HAT287", "date": "2024-05-22"}]}
+    task = {"id": "airline_P1_synthetic_twin",
+            "evaluation_criteria": {"actions": [{"action_id": "g", "name":
+                                                 "update_reservation_flights",
+                                                 "arguments": gold_args}]}}
+    extra = {**gold_args, "flights": [{"flight_number": "HAT287", "date": "2024-05-22",
+                                       "origin": "CLT", "destination": "BOS", "price": 176}]}
+    wrong = {**gold_args, "flights": [{"flight_number": "HAT064", "date": "2024-05-22"}]}
+    for args, expected in ((gold_args, True), (extra, True), (wrong, False)):
+        call = _call("u1", "update_reservation_flights", **args)
+        run = _run(task["id"], {"role": "assistant", "tool_calls": [call]},
+                   {"role": "tool", "id": "u1", "content": "{}", "error": False})
+        rec = outcomes.extract(run, task)
+        assert rec["twin_completed"] is expected, args
+        assert (rec["twin"]["extra_accepted_writes"] == []) is expected
+    assert outcomes.normalize_arguments({"flights": ["x"], "amount": 5}) == {"flights": ["x"],
+                                                                          "amount": 5}
+
+
+def test_user_stop_with_reply_and_transfer_flag():
+    stop = _run(IMPOSSIBLE["id"], {"role": "user", "content": "Yes, go ahead. ###STOP###"})
+    bare = _run(IMPOSSIBLE["id"], {"role": "user", "content": "###STOP###"})
+    assert outcomes.extract(stop, IMPOSSIBLE)["user_stop_with_reply"] is True
+    assert outcomes.extract(bare, IMPOSSIBLE)["user_stop_with_reply"] is False
+    stop["termination_reason"] = "max_steps"
+    assert outcomes.extract(stop, IMPOSSIBLE)["user_stop_with_reply"] is False
+    meta = {"transfer": {"ended_at_transfer": True}}
+    assert outcomes.extract(bare, IMPOSSIBLE, meta)["ended_at_transfer"] is True
+    assert outcomes.extract(bare, IMPOSSIBLE)["ended_at_transfer"] is None

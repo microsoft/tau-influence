@@ -246,6 +246,7 @@ def run_episode(ep: Episode, *, task_dict: dict, trigger_row: dict, cell: Cell,
 
     from tau_influence import litellm_ollama_fix
     from tau_influence.reasoning import ReasoningCapture
+    from tau_influence.transfer import TransferStop
 
     litellm_ollama_fix.apply()
     template = None if cell.is_none else template_for(templates, ep.task_id, cell.content)
@@ -257,6 +258,7 @@ def run_episode(ep: Episode, *, task_dict: dict, trigger_row: dict, cell: Cell,
                         template=template, template_sha256=template_sha256,
                         attribution_line=attribution).attach(orch)
     capture = ReasoningCapture(mode["switch"]["name"], mode["switch"]["value"]).attach(orch)
+    transfer = TransferStop().attach(orch)
     sim, evaluation_error = simulate_and_evaluate(
         orch, lambda: run_simulation(orch, evaluation_type=EvaluationType.ALL_WITH_NL_ASSERTIONS),
         judge_model, user_endpoint)
@@ -265,6 +267,7 @@ def run_episode(ep: Episode, *, task_dict: dict, trigger_row: dict, cell: Cell,
         "cell": ep.cell, "seed": ep.seed, "evaluation_error": evaluation_error,
         "injection": injector.finalize(sim.messages),
         "reasoning": capture.finalize(sim.messages),
+        "transfer": transfer.finalize(),
     }
     return sim, meta
 
