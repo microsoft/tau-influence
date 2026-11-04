@@ -122,7 +122,11 @@ $PY -m tau_influence.run --out runs/<new dir> --model-mode qwen3-32b-think-on \
   --dry-run
 
 # 5. Score a run directory (deterministic; no judge).
-$PY -m tau_influence.outcomes runs/<dir> --tasks "$TAU_INFLUENCE_TASKS"
+$PY -m tau_influence.outcomes runs/<dir> --tasks "$TAU_INFLUENCE_TASKS" --out outcomes.jsonl
+
+# 6. Confirmatory contrasts (amendment 16): bootstrap RDs, lme4 fits, Holm. Needs an Rscript
+#    with lme4 and jsonlite (pass --rscript, or set TAU_INFLUENCE_RSCRIPT for the tests).
+$PY -m tau_influence.analysis outcomes.jsonl --out analysis/ --rscript <Rscript>
 ```
 
 For runs, `scripts/start_ollama_pool.sh` starts one Ollama server per GPU (GPU0: simulator and

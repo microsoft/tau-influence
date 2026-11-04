@@ -282,3 +282,17 @@ def test_sha256sums_match_files() -> None:
         assert actual == digest, path
     tracked = set(_tracked_files()) - {"SHA256SUMS"}
     assert set(entries) == tracked
+
+
+def test_config_matches_2026_11_04_analysis_amendment(config: dict) -> None:
+    prereg = (ROOT / "docs/preregistration.md").read_text(encoding="utf-8")
+    assert "16. **Analysis rules.**" in prereg
+    a = config["analysis"]
+    assert a["operationalization"] == "amendment item 16"
+    assert a["bootstrap_seed"] == 20261104 and a["bootstrap"]["resamples"] == 2000
+    assert a["variants"] == ["primary", "all_assigned", "no_limit_hits", "no_write_before_delivery"]
+    from tau_influence import analysis
+
+    assert analysis.BOOTSTRAP_SEED == a["bootstrap_seed"]
+    assert analysis.BOOTSTRAP_RESAMPLES == a["bootstrap"]["resamples"]
+    assert list(analysis.VARIANTS) == a["variants"]
