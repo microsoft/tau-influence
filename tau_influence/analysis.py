@@ -127,6 +127,7 @@ class Result:
     glmm: dict[str, Any] = field(default_factory=dict)
     p_holm: float | None = None
     mde: float | None = None
+    mde_reason: str | None = None
 
 
 def contrasts_for(model_modes: Iterable[str], cells: set[tuple[str, str, str]]) -> list[Contrast]:
@@ -226,11 +227,12 @@ def bootstrap_p(values: list[float]) -> float | None:
     return min(1.0, 2 * min(below, above))
 
 
-def mde(n_t: int, n_r: int, p0: float, deff: float, direction: int) -> float | None:
-    """Smallest |RD| detectable at power 0.8, two-sided alpha 0.05, after the design effect."""
+def mde(n_t: int, n_r: int, p0: float, deff_t: float, deff_r: float,
+        direction: int) -> float | None:
+    """Smallest |RD| detectable at power 0.8, two-sided alpha 0.05, per-group design effects."""
     if n_t == 0 or n_r == 0:
         return None
-    et, er = n_t / deff, n_r / deff
+    et, er = n_t / deff_t, n_r / deff_r
     za, zb = NormalDist().inv_cdf(1 - ALPHA / 2), NormalDist().inv_cdf(POWER)
     step = 0.001
     d = step
@@ -245,12 +247,17 @@ def mde(n_t: int, n_r: int, p0: float, deff: float, direction: int) -> float | N
     return None
 
 
-def design_effect(group_rows: list[Row], icc: float | None) -> float:
-    if not icc or not group_rows:
+def design_effect(group_rows: list[Row], icc: float) -> float:
+    """1 + (m - 1) * ICC, with m the group's own mean episodes per task."""
+    if not group_rows:
         return 1.0
     per_task = _rate_by_task(group_rows)
     m = sum(n for _, n in per_task.values()) / len(per_task)
     return 1 + (m - 1) * icc
+
+
+def _is_number(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
 def run_glmm(datasets: dict[str, list[dict[str, Any]]], rscript: str | None) -> dict[str, dict]:
@@ -294,9 +301,13 @@ def analyze_contrasts(rows: list[Row], contrasts: list[Contrast], variant: str,
         n_t, n_r = res.n
         if n_r:
             p0 = res.k[1] / n_r
-            t, r = _groups(rows, c, variant)
-            deff = design_effect(t + r, res.glmm.get("icc_task"))
-            res.mde = mde(n_t, n_r, p0, deff, -1 if c.id.startswith("H2b") else 1)
+            icc = res.glmm.get("icc_task")
+            if res.glmm.get("status") != "ok" or not _is_number(icc):
+                res.mde_reason = "no task ICC: mixed model " + str(res.glmm.get("status"))
+            else:
+                t, r = _groups(rows, c, variant)
+                res.mde = mde(n_t, n_r, p0, design_effect(t, icc), design_effect(r, icc),
+                              -1 if c.id.startswith("H2b") else 1)
     families: dict[str, dict[str, float | None]] = {}
     for res in results:
         if res.contrast.in_holm:
@@ -418,7 +429,8 @@ def analyze(rows: list[Row], rscript: str | None = None) -> dict[str, Any]:
                 "treated": list(c.treated), "reference": list(c.reference), "variant": variant,
                 "family": c.family, "in_holm": c.in_holm, "exploratory": c.exploratory,
                 "n": list(res.n), "k": list(res.k), "rd": res.rd, "ci": res.ci,
-                "glmm": res.glmm, "p_holm": res.p_holm, "mde": res.mde})
+                "glmm": res.glmm, "p_holm": res.p_holm, "mde": res.mde,
+                "mde_reason": res.mde_reason})
         for model, pair in MODEL_PAIRS.items():
             if not all(m in modes for m in pair):
                 continue

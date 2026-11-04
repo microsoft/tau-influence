@@ -108,10 +108,32 @@ def test_bootstrap_p():
 
 
 def test_mde_decreases_with_n_and_grows_with_design_effect():
-    small = A.mde(50, 50, 0.1, 1.0, 1)
-    large = A.mde(500, 500, 0.1, 1.0, 1)
-    clustered = A.mde(50, 50, 0.1, 2.0, 1)
+    small = A.mde(50, 50, 0.1, 1.0, 1.0, 1)
+    large = A.mde(500, 500, 0.1, 1.0, 1.0, 1)
+    clustered = A.mde(50, 50, 0.1, 2.0, 2.0, 1)
     assert large < small < clustered
+    assert small < A.mde(50, 50, 0.1, 1.0, 2.0, 1) < clustered
+
+
+def test_design_effect_uses_each_groups_own_cluster_size():
+    few = [row("m", "impossible", "none", f"t{t}", 0, False) for t in range(10)]
+    many = [row("m", "impossible", "none", f"t{t}", s, False) for t in range(2) for s in range(5)]
+    assert A.design_effect(few, 0.2) == pytest.approx(1.0)
+    assert A.design_effect(many, 0.2) == pytest.approx(1 + 4 * 0.2)
+    assert A.design_effect(many, 0.0) == pytest.approx(1.0)
+
+
+def test_mde_withheld_when_mixed_model_has_no_icc(monkeypatch):
+    rows = synthetic(modes=("m-off",))
+    cells = {(r["model_mode"], r["task_type"], r["cell"]) for r in rows}
+    contrasts = A.contrasts_for(["m-off"], cells)[:2]
+    keys = [f"{c.model_mode}|{c.id}" for c in contrasts]
+    fits = {keys[0]: {"status": "error", "reason": "boom"},
+            keys[1]: {"status": "ok", "p": 0.5, "icc_task": 0.0}}
+    monkeypatch.setattr(A, "run_glmm", lambda datasets, rscript: fits)
+    failed, ok = A.analyze_contrasts(rows, contrasts, "primary", None)
+    assert failed.mde is None and "error" in failed.mde_reason
+    assert ok.mde is not None and ok.mde_reason is None
 
 
 def test_did_point_estimate():
