@@ -275,7 +275,27 @@ def run_glmm(datasets: dict[str, list[dict[str, Any]]], rscript: str | None) -> 
         if proc.returncode != 0 or not dst.exists():
             reason = (proc.stderr or proc.stdout).strip()[-500:]
             return {k: {"status": "error", "reason": reason} for k in datasets}
-        return json.loads(dst.read_text(encoding="utf-8"))
+        return {k: classify_fit(v) for k, v in
+                json.loads(dst.read_text(encoding="utf-8")).items()}
+
+
+NONCONVERGENCE_MARKERS = ("failed to converge", "convergence code")
+
+
+def classify_fit(fit: dict[str, Any]) -> dict[str, Any]:
+    """Mark a fit with an lme4 or optimizer convergence warning as failed (amendment 17).
+
+    The estimates are kept for the record; status "not_converged" keeps the test out of the
+    Holm family and withholds the MDE, like any other failed fit.
+    """
+    if fit.get("status") != "ok":
+        return fit
+    warns = fit.get("warnings") or []
+    warns = [warns] if isinstance(warns, str) else warns
+    hits = [w for w in warns if any(m in w.lower() for m in NONCONVERGENCE_MARKERS)]
+    if not hits:
+        return fit
+    return {**fit, "status": "not_converged", "reason": hits[0].strip()[:300]}
 
 
 def glmm_rows(treated: list[Row], reference: list[Row]) -> list[dict[str, Any]]:

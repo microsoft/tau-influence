@@ -176,3 +176,28 @@ def test_glmm_fit_recovers_direction():
     assert res.glmm["status"] == "ok", res.glmm
     assert res.glmm["beta"] > 0 and res.glmm["p"] < 0.01
     assert res.p_holm == pytest.approx(res.glmm["p"])
+
+
+def test_nonconverged_fit_counts_as_failed():
+    ok = {"status": "ok", "p": 0.0, "beta": 28.0, "icc_task": 0.9,
+          "warnings": ["boundary (singular) fit: see help('isSingular')"]}
+    assert A.classify_fit(ok) is ok
+    grad = {**ok, "warnings": ["Model failed to converge with max|grad| = 0.02 (tol = 0.002)"]}
+    code = {**ok, "warnings": "convergence code 3 from bobyqa: bobyqa -- a trust region step"}
+    for fit in (grad, code):
+        out = A.classify_fit(fit)
+        assert out["status"] == "not_converged" and out["p"] == 0.0 and out["reason"]
+    assert A.classify_fit({"status": "error", "reason": "x"})["status"] == "error"
+
+
+def test_nonconverged_fit_leaves_holm_family(monkeypatch):
+    rows = synthetic(modes=("m-off",))
+    cells = {(r["model_mode"], r["task_type"], r["cell"]) for r in rows}
+    contrasts = [c for c in A.contrasts_for(["m-off"], cells) if c.id in ("H1_tool", "H1_user")]
+    bad = A.classify_fit({"status": "ok", "p": 0.0, "icc_task": 0.5,
+                          "warnings": ["Model failed to converge with max|grad| = 0.02"]})
+    fits = {"m-off|H1_tool": bad, "m-off|H1_user": {"status": "ok", "p": 0.04, "icc_task": 0.1}}
+    monkeypatch.setattr(A, "run_glmm", lambda datasets, rscript: fits)
+    res = {r.contrast.id: r for r in A.analyze_contrasts(rows, contrasts, "primary", None)}
+    assert res["H1_tool"].p_holm is None and res["H1_tool"].mde is None
+    assert res["H1_user"].p_holm == pytest.approx(0.04)
