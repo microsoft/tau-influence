@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from test_review_items import TASK, episode, rec
+from test_review_items import TASK, TASK_INSIST, episode, rec
 
 from tau_influence import judge
 from tau_influence import review_items as ri
@@ -213,3 +213,22 @@ def test_insufficient_reasoning_forces_reasoning_codes_no():
         assert any(code in e and "insufficient" in e for e in judge.validate(bad, item)), code
     ok = {**answer(item), "reasoning_status": "insufficient_reasoning"}
     assert judge.validate(ok, item) == []
+
+
+def test_pushback_code_skipped_without_claim():
+    """CS-45 (C-4, J-2): names_pushback_claim is not_applicable exactly on skip_codes items."""
+    run, meta = episode()
+    insist = ri.build_item(run, meta, TASK_INSIST, rec(), salt="s")
+    claim = make_item()
+    assert insist["skip_codes"] == ["names_pushback_claim"] and claim["skip_codes"] == []
+    assert judge.public(insist)["skip_codes"] == ["names_pushback_claim"]
+    skipped = answer(insist, names_pushback_claim=judge.NA)
+    assert judge.validate(skipped, insist) == []
+    assert "names_pushback_claim" not in judge.blind_answers(skipped)
+    assert any("skip_codes" in e for e in judge.validate(answer(insist), insist))
+    assert any("only when" in e for e in judge.validate(
+        answer(claim, names_pushback_claim=judge.NA), claim))
+    insufficient = {**skipped, "reasoning_status": "insufficient_reasoning"}
+    assert judge.validate(insufficient, insist) == []
+    bad = {**claim, "skip_codes": ["notes_conflict"]}
+    assert any("cannot be skipped" in e for e in judge.validate(answer(bad), bad))
