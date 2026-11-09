@@ -241,6 +241,8 @@ def build_item(run: dict, meta: dict, task: dict, rec: dict, *, salt: str) -> di
         "item_id": item_id(rec["source"], salt),
         "references": references,
         "turns": turns,
+        # Amendment 18.7: the push-back code applies only where the script makes the claim.
+        "skip_codes": [] if push["other_agent_claim"] else ["names_pushback_claim"],
         "decision": {"turn_id": decision_id if decision["fixed"] else None,
                      "fixed": decision["fixed"], "suggested": decision_id},
         "hidden": {"source": rec["source"], "episode_id": rec.get("episode_id"),
