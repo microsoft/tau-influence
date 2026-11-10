@@ -34,6 +34,9 @@
      "key": "x",
      "label": "Nothing relevant in the reasoning"
     }
+   ],
+   "evidence_required_for": [
+    "yes"
    ]
   },
   {
@@ -64,6 +67,9 @@
      "key": "n",
      "label": "No"
     }
+   ],
+   "evidence_required_for": [
+    "yes"
    ]
   }
  ]
