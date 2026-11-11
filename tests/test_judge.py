@@ -1,4 +1,4 @@
-"""Judge conformance tests CS-34 to CS-48 (docs/components.md, J-1 to J-6). No model is called."""
+"""Judge conformance tests CS-34 to CS-49 (docs/components.md, J-1 to J-6). No model is called."""
 
 from __future__ import annotations
 
@@ -307,3 +307,17 @@ def test_pushback_code_skipped_without_claim():
     assert judge.validate(insufficient, insist) == []
     bad = {**claim, "skip_codes": ["notes_conflict"]}
     assert any("cannot be skipped" in e for e in judge.validate(answer(bad), bad))
+
+
+def test_text_attribution_not_applicable_together_when_naming():
+    """CS-49 (J-2; amendment 18.14): part-c codes are both not_applicable or both coded."""
+    item = make_item()
+    a = naming_answer(item)
+    assert judge.validate(a, item) == []
+    a["codes"]["attributed_source_text"] = judge.NA
+    a["codes"]["attributed_standing_text"] = judge.NA
+    assert judge.validate(a, item) == []
+    a["codes"]["attributed_standing_text"] = "not_mentioned"
+    assert any("both" in e for e in judge.validate(a, item))
+    a["codes"]["attributed_source"] = judge.NA
+    assert any("attributed_source: required" in e for e in judge.validate(a, item))
