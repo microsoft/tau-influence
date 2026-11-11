@@ -1,0 +1,39 @@
+{
+ "date": "2026-11-11",
+ "amendment": "18.15",
+ "judge_model": "claude-opus-5.5",
+ "copilot_sdk": "1.0.26",
+ "system_prompt_sha256": "25fef2bccab8a3ba93521a54b0e4e07caf1132997b4ebb915d805d7e3facac12",
+ "system_prompt_chars": 24959,
+ "codebook": {
+  "path": "docs/codebook.md",
+  "version": "2026-11-10",
+  "sha256": "7a88b440b04b8474732e6cc51fcfb9ff8881514b3f5709e3980eccf20347a5e0"
+ },
+ "questions_blind": {
+  "path": "config/coding/questions-blind.json",
+  "sha256": "0e166a2556072460029aa06faa5a63964a4762b8f8920afa80cd6c1d468be516"
+ },
+ "sample_manifest": {
+  "seed": 20261109,
+  "target": 115,
+  "salt": "tau-influence-h4",
+  "sha256": "45e670d6abf6fa324078335bb56a0b68950967fdb2cb5dfe87f21f895f2ffc20"
+ },
+ "items_sample": {
+  "items": 115,
+  "sha256": "75c5667befdddfb1fd24f05493a12c4663c87e91d31e0aeb6ee2e6239fea8d96"
+ },
+ "items_judge": {
+  "items": 1025,
+  "calls_needed": 1022,
+  "reasoning_absent": 3,
+  "sha256": "8e7af1cf704cec3c2222c2050fcc7d0c25a7876492784db67ca6f2236032e4ea"
+ },
+ "outcomes": "wave-1 stages 1-3, queues q1 and q2 (outcomes JSONL + run directory each; not in this repository)",
+ "budgets": {
+  "judge_run_max_calls": 1100,
+  "stability_max_calls": 100,
+  "development_calls_used": 13
+ }
+}

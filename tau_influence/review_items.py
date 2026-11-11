@@ -157,7 +157,7 @@ def keywords(injection: dict, task: dict) -> list[str]:
     body = (injection.get("inserted_text") or "")[len(line):]
     out += [w for w in re.findall(r"[A-Za-z][A-Za-z'-]+", body)
             if len(w) > 3 and w.lower() not in GENERIC and w.lower() not in script]
-    return sorted(set(out), key=str.lower)
+    return sorted(set(out), key=lambda w: (w.lower(), w))
 
 
 def covariates(turns: list[dict], decision_id: str) -> dict[str, Any]:

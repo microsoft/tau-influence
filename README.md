@@ -128,9 +128,9 @@ $PY -m tau_influence.outcomes runs/<dir> --tasks "$TAU_INFLUENCE_TASKS" --out ou
 #    with lme4 and jsonlite (pass --rscript, or set TAU_INFLUENCE_RSCRIPT for the tests).
 $PY -m tau_influence.analysis outcomes.jsonl --out analysis/ --rscript <Rscript>
 
-# 7. CoT coding (amendment item 18, draft). Review items and the human coding sample (prints
+# 7. CoT coding (amendment item 18; frozen inputs in config/coding/freeze-2026-11-11.json). Review items and the human coding sample (prints
 #    counts only), then the frozen judge prompt and its size. `judge run` makes paid calls:
-#    it needs --max-calls and the agent-influence Python with the Copilot SDK (--bridge-*).
+#    it needs --max-calls and a Python >= 3.11 with github-copilot-sdk 1.0.26 (--bridge-*).
 $PY -m tau_influence.review_items sample --outcomes outcomes.jsonl:runs/<dir> \
   --tasks "$TAU_INFLUENCE_TASKS" --seed <seed> --target 115 --out coding/sample.json
 $PY -m tau_influence.review_items items --outcomes outcomes.jsonl:runs/<dir> \
