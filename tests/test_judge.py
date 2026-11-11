@@ -1,10 +1,11 @@
-"""Judge conformance tests CS-34 to CS-40 (docs/components.md, J-1 to J-6). No model is called."""
+"""Judge conformance tests CS-34 to CS-48 (docs/components.md, J-1 to J-6). No model is called."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
+import pytest
 from test_review_items import TASK, TASK_INSIST, episode, rec
 
 from tau_influence import judge
@@ -115,11 +116,83 @@ def test_retry_then_label_and_failure_after_retries(tmp_path):
     assert label["system_sha256"] == judge.sha256_text("SYS")
     assert label["evidence"][0]["turn_id"] == "m3"
 
+    bad = lambda s, p: ("not json", {})  # noqa: E731
+    label, log = judge.judge_item(item, "SYS", bad, coder="judge:x", model="x")
+    assert label is None and len(log["attempts"]) == judge.RETRIES + 1
+
     def boom(s, p):
         raise RuntimeError("SDK substituted the requested model")
-    label, log = judge.judge_item(item, "SYS", boom, coder="judge:x", model="x")
-    assert label is None and len(log["attempts"]) == judge.RETRIES + 1
-    assert "substituted" in log["attempts"][0]["errors"][0]
+    waits = []
+    with pytest.raises(judge.TransportDown, match="substituted"):
+        judge.judge_item(item, "SYS", boom, coder="judge:x", model="x", backoff=(1, 2),
+                         sleep=waits.append)
+    assert waits == [1, 2]
+
+
+def test_transport_failure_waits_and_does_not_use_answer_retries():
+    """CS-46 (J-3): a rate-limit error is repeated after a wait, not counted as an answer."""
+    item = make_item()
+    replies = iter([RuntimeError("429 rate limited"), json.dumps(naming_answer(item))])
+
+    def flaky(s, p):
+        r = next(replies)
+        if isinstance(r, Exception):
+            raise r
+        return r, {}
+    waits = []
+    label, log = judge.judge_item(item, "SYS", flaky, coder="judge:x", model="x",
+                                  backoff=(5,), sleep=waits.append)
+    assert label["attempt"] == 1 and waits == [5]
+    assert "429" in log["attempts"][0]["transport_errors"][0]
+
+
+def test_run_stops_when_transport_down_and_resumes(tmp_path):
+    """CS-47 (J-3): a run stops with nothing written for the item; a rerun resumes there;
+    judge_failed items are not sent again."""
+    items = []
+    for n in range(3):
+        it = make_item()
+        it["item_id"] = f"i{n}"
+        items.append(it)
+    down = {"on": False}
+    sent = []
+
+    def fake(system, prompt):
+        item_id = json.loads(prompt)["item_id"]
+        sent.append(item_id)
+        if item_id == "i0":
+            return "not json", {}
+        if item_id == "i1" and down["on"]:
+            raise RuntimeError("429")
+        return json.dumps(answer(next(i for i in items if i["item_id"] == item_id))), {}
+    labels, failures = tmp_path / "l.jsonl", tmp_path / "f.jsonl"
+    kw = dict(labels=labels, failures=failures, coder="judge:x", model="x", max_calls=100,
+              backoff=(1,), sleep=lambda s: None)
+    down["on"] = True
+    first = judge.run(items, "SYS", fake, **kw)
+    assert first["failed"] == 1 and first["labelled"] == 0 and "i1" in first["stopped"]
+    assert first["transport_errors"] == 2 and not labels.exists()
+    down["on"] = False
+    sent.clear()
+    second = judge.run(items, "SYS", fake, **kw)
+    assert sent == ["i1", "i2"] and second["labelled"] == 2 and "stopped" not in second
+    assert second["skipped_done"] == 1
+
+
+def test_paced_transport_spaces_call_starts():
+    """CS-48 (J-5): --min-interval spaces call starts."""
+    now = {"t": 0.0}
+    waits = []
+
+    def sleep(s):
+        waits.append(s)
+        now["t"] += s
+    paced = judge.Paced(lambda s, p: ("ok", {}), 10, clock=lambda: now["t"], sleep=sleep)
+    paced("S", "P")
+    now["t"] += 3
+    paced("S", "P")
+    paced("S", "P")
+    assert waits == [7, 10]
 
 
 def test_run_budget_resume_and_reasoning_absent(tmp_path):
@@ -143,7 +216,7 @@ def test_run_budget_resume_and_reasoning_absent(tmp_path):
     assert first["labelled"] == 1 and first["calls"] == 1
     second = judge.run(items, "SYS", fake, max_calls=100, **kw)
     assert second == {"labelled": 1, "failed": 0, "skipped_done": 1, "reasoning_absent": 1,
-                      "calls": 1}
+                      "calls": 1, "transport_errors": 0}
     assert len(calls) == 2 and not failures.exists()
 
 

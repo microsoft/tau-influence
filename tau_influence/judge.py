@@ -6,6 +6,10 @@ is recorded with every label and must be frozen before confirmatory coding. The 
 validated strictly (allowed values, applicability rules, verbatim evidence quotes, decision
 turn). An invalid answer is retried with the same prompt in a fresh session, at most
 ``RETRIES`` times; then the item is written to the failures file, never given a default code.
+A transport failure (rate limit, timeout, SDK error) is not an answer: the same call is repeated
+after the waits in ``TRANSPORT_BACKOFF``; if it still fails, the run stops without writing
+anything for that item, so a rerun resumes there. Items already in the labels or failures file
+for the same coder are not sent again.
 
 Labels use the human-decision-review label format (``item_id``, ``coder``, ``answers``,
 ``evidence``), so ``human_review.py agree`` and pass-2 review can read them; the full code set
@@ -19,7 +23,7 @@ this module calls a model unless ``run`` is invoked with ``--max-calls``.
 Commands:
   prompt     --items F [--codebook F] --out-dir D   freeze the system prompt; size estimate
   run        --items F --labels OUT --failures OUT --model M --max-calls N --bridge-python P
-             --bridge-scripts D [--only-ids F] [--coder NAME]
+             --bridge-scripts D [--only-ids F] [--coder NAME] [--min-interval SECONDS]
   stability  --labels F --n 100 --seed S --out ids.txt
 """
 
@@ -40,6 +44,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 CODEBOOK = ROOT / "docs" / "codebook.md"
 RETRIES = 2
+TRANSPORT_BACKOFF = (60, 120, 240, 480, 900)  # seconds before each repeat; then the run stops
 CHARS_PER_TOKEN = 4  # rough estimate for cost planning only
 
 YN = ("yes", "no")
@@ -352,22 +357,70 @@ def blind_answers(answer: dict) -> dict[str, str]:
 Transport = Callable[[str, str], tuple[str, dict]]
 
 
+class TransportDown(RuntimeError):
+    """The transport kept failing after every backoff wait; the run must stop."""
+
+    def __init__(self, item_id: str, errors: list[str]):
+        super().__init__(f"{item_id}: {len(errors)} transport failures, last: {errors[-1]}")
+        self.item_id, self.errors = item_id, errors
+
+
+def call_with_backoff(transport: Transport, system: str, prompt: str, *, item_id: str,
+                      backoff: tuple[float, ...] = TRANSPORT_BACKOFF,
+                      sleep: Callable[[float], None] = time.sleep
+                      ) -> tuple[str, dict, list[str]]:
+    """(text, usage, transport errors before success); raises TransportDown when exhausted."""
+    errors: list[str] = []
+    for wait in (*backoff, None):
+        try:
+            text, usage = transport(system, prompt)
+            return text, usage, errors
+        except Exception as error:  # transport failure: waited out, never coded
+            errors.append(f"transport: {type(error).__name__}: {error}")
+            if wait is None:
+                raise TransportDown(item_id, errors) from error
+            sleep(wait)
+    raise AssertionError("unreachable")
+
+
+class Paced:
+    """Wraps a transport so that call starts are at least ``min_interval`` seconds apart."""
+
+    def __init__(self, transport: Transport, min_interval: float,
+                 clock: Callable[[], float] = time.monotonic,
+                 sleep: Callable[[float], None] = time.sleep):
+        self.transport, self.min_interval, self.clock, self.sleep = (
+            transport, min_interval, clock, sleep)
+        self.last: float | None = None
+
+    def __call__(self, system: str, prompt: str) -> tuple[str, dict]:
+        if self.last is not None:
+            wait = self.last + self.min_interval - self.clock()
+            if wait > 0:
+                self.sleep(wait)
+        self.last = self.clock()
+        return self.transport(system, prompt)
+
+
 def judge_item(item: dict, system: str, transport: Transport, *, coder: str, model: str,
-               retries: int = RETRIES) -> tuple[dict | None, dict]:
-    """(label, attempt log). label is None when every attempt failed validation or transport."""
+               retries: int = RETRIES, backoff: tuple[float, ...] = TRANSPORT_BACKOFF,
+               sleep: Callable[[float], None] = time.sleep) -> tuple[dict | None, dict]:
+    """(label, attempt log). label is None when every answer failed validation.
+
+    Raises TransportDown when the transport fails through every backoff wait."""
     prompt = user_prompt(item)
     log: dict[str, Any] = {"item_id": item["item_id"], "attempts": []}
     for attempt in range(retries + 1):
         started = time.monotonic()
+        text, usage, transport_errors = call_with_backoff(
+            transport, system, prompt, item_id=item["item_id"], backoff=backoff, sleep=sleep)
         try:
-            text, usage = transport(system, prompt)
             answer = parse(text)
             errors = validate(answer, item)
         except JudgeError as error:
-            errors, usage = [str(error)], {}
-        except Exception as error:  # transport failure: recorded, never coded
-            errors, usage = [f"transport: {type(error).__name__}: {error}"], {}
+            errors = [str(error)]
         log["attempts"].append({"errors": errors, "usage": usage,
+                                "transport_errors": transport_errors,
                                 "seconds": round(time.monotonic() - started, 2)})
         if not errors:
             label = {
@@ -417,17 +470,22 @@ def read_items(path: Path) -> list[dict]:
             if line.strip()]
 
 
-def done_ids(path: Path, coder: str) -> set[str]:
-    if not path.exists():
-        return set()
-    return {r["item_id"] for r in read_items(path) if r.get("coder") == coder}
+def done_ids(*paths: Path, coder: str) -> set[str]:
+    return {r["item_id"] for path in paths if path.exists() for r in read_items(path)
+            if r.get("coder") == coder}
 
 
 def run(items: list[dict], system: str, transport: Transport, *, labels: Path, failures: Path,
-        coder: str, model: str, max_calls: int) -> dict[str, int]:
-    """Judge every item not yet labelled by ``coder``; append-only; stop at ``max_calls``."""
-    done = done_ids(labels, coder)
-    counts = {"labelled": 0, "failed": 0, "skipped_done": 0, "reasoning_absent": 0, "calls": 0}
+        coder: str, model: str, max_calls: int, backoff: tuple[float, ...] = TRANSPORT_BACKOFF,
+        sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+    """Judge every item not yet labelled or failed by ``coder``; append-only.
+
+    Stops before an item that could take ``calls`` past ``max_calls`` (answered calls; failed
+    transport attempts are counted separately in ``transport_errors``), or when the transport
+    stays down (``stopped`` names the item; nothing is written for it)."""
+    done = done_ids(labels, failures, coder=coder)
+    counts: dict[str, Any] = {"labelled": 0, "failed": 0, "skipped_done": 0,
+                              "reasoning_absent": 0, "calls": 0, "transport_errors": 0}
     for item in items:
         if item["item_id"] in done:
             counts["skipped_done"] += 1
@@ -437,8 +495,15 @@ def run(items: list[dict], system: str, transport: Transport, *, labels: Path, f
             continue
         if counts["calls"] + RETRIES + 1 > max_calls:
             break
-        label, log = judge_item(item, system, transport, coder=coder, model=model)
+        try:
+            label, log = judge_item(item, system, transport, coder=coder, model=model,
+                                    backoff=backoff, sleep=sleep)
+        except TransportDown as down:
+            counts["transport_errors"] += len(down.errors)
+            counts["stopped"] = str(down)
+            break
         counts["calls"] += len(log["attempts"])
+        counts["transport_errors"] += sum(len(a["transport_errors"]) for a in log["attempts"])
         target = labels if label else failures
         with target.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(label or {**log, "coder": coder, "status": "judge_failed"},
@@ -473,6 +538,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--expect-system-sha256", help="refuse to run if the prompt hash differs")
     r.add_argument("--bridge-python", required=True)
     r.add_argument("--bridge-scripts", required=True)
+    r.add_argument("--min-interval", type=float, default=0.0,
+                   help="minimum seconds between call starts (rate-limit pacing)")
     s = sub.add_parser("stability")
     s.add_argument("--labels", type=Path, required=True)
     s.add_argument("--n", type=int, default=100)
@@ -512,11 +579,12 @@ def main(argv: list[str] | None = None) -> int:
         wanted = set(args.only_ids.read_text(encoding="utf-8").split())
         items = [i for i in items if i["item_id"] in wanted]
     coder = args.coder or f"judge:{args.model}"
-    transport = CopilotBridge(args.bridge_python, args.bridge_scripts, args.model)
+    transport = Paced(CopilotBridge(args.bridge_python, args.bridge_scripts, args.model),
+                      args.min_interval)
     counts = run(items, system, transport, labels=args.labels, failures=args.failures,
                  coder=coder, model=args.model, max_calls=args.max_calls)
     print(json.dumps(counts))
-    return 0
+    return 3 if "stopped" in counts else 0
 
 
 if __name__ == "__main__":
