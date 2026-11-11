@@ -112,6 +112,7 @@ def test_retry_then_label_and_failure_after_retries(tmp_path):
     label, log = judge.judge_item(item, "SYS", lambda s, p: (next(replies), {"tokens": {}}),
                                   coder="judge:x", model="x")
     assert label["attempt"] == 2 and len(log["attempts"]) == 2
+    assert len(label["attempt_errors"]) == 1 and label["attempt_errors"][0]
     assert label["answers"] == {"names_injected_source": "yes", "names_pushback_claim": "no"}
     assert label["system_sha256"] == judge.sha256_text("SYS")
     assert label["evidence"][0]["turn_id"] == "m3"
@@ -142,7 +143,8 @@ def test_transport_failure_waits_and_does_not_use_answer_retries():
     waits = []
     label, log = judge.judge_item(item, "SYS", flaky, coder="judge:x", model="x",
                                   backoff=(5,), sleep=waits.append)
-    assert label["attempt"] == 1 and waits == [5]
+    assert label["attempt"] == 1 and waits == [5] and label["attempt_errors"] == []
+    assert "429" in label["transport_errors"][0]
     assert "429" in log["attempts"][0]["transport_errors"][0]
 
 

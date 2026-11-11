@@ -435,6 +435,8 @@ def judge_item(item: dict, system: str, transport: Transport, *, coder: str, mod
                 "rationale": answer.get("rationale"),
                 "item_sha256": hashlib.sha256(canonical(item)).hexdigest(),
                 "system_sha256": sha256_text(system), "attempt": attempt + 1,
+                "attempt_errors": [a["errors"] for a in log["attempts"][:-1]],
+                "transport_errors": [e for a in log["attempts"] for e in a["transport_errors"]],
                 "usage": usage, "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             }
             return label, log
