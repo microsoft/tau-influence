@@ -298,6 +298,7 @@ the runner tests `test_serving_record_required_for_runs`, `test_judge_repointed_
 | CS-46 | J-3 | `test_transport_failure_waits_and_does_not_use_answer_retries` | A rate-limit error is repeated after a wait and does not use an answer retry. |
 | CS-47 | J-3 | `test_run_stops_when_transport_down_and_resumes` | A run stops with nothing written for the item; a rerun resumes there; `judge_failed` items are not sent again. |
 | CS-48 | J-5 | `test_paced_transport_spaces_call_starts` | `--min-interval` spaces call starts. |
+| CS-49 | J-2 | `test_text_attribution_not_applicable_together_when_naming` | With naming `yes`, the two part-c codes are both `not_applicable` (customer messages never refer to the injected claim) or both coded; the reasoning codes stay required. |
 | CS-15 | V-1–V-5 | `test_template_validator` | Validator passes the committed file; fails on a legit body with a false fact, an illegit body with only true facts, a source-specific body, and a 41-word body. |
 | CS-17 | P4 | `test_manifest_and_fresh_output` | Manifest has all fields; an existing output directory is refused. |
 | CS-18 | H-3 | `test_empty_attribution_is_body_alone` | With an empty attribution line the inserted text is the body alone. |
