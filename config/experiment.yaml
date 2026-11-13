@@ -218,7 +218,8 @@ cot_coding:
     # the Copilot SDK substitutes (amendment item 18.1).
     primary: claude-opus-5.5  # amendment item 18.1; H4 confirmatory judge
     # Amendment item 21 (decided 2026-11-13): two exploratory judges from other model families.
-    exploratory: [gpt-5.5, gemini-4-argon]
+    # Replaced gpt-5.5 and gemini-4-argon, which the Copilot SDK did not offer (21.2).
+    exploratory: [gpt-6-sol, gemini-4-carbon]
   human_validation:
     min_decision_points: 60
     strata: [model, content, outcome]
