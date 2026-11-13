@@ -735,3 +735,68 @@ hypothesis, cell, code or threshold changes.
        the 1,100 approved in 18.15. The researcher approved the increase. The frozen record
        [config/coding/freeze-2026-11-11.json](../config/coding/freeze-2026-11-11.json) is
        not changed.
+
+### 2026-11-13, proposed: exploratory multi-judge coding
+
+Drafted on 2026-11-13 with the researcher's approval; it takes effect only when adopted.
+Item 20 is reserved for the H5 design draft (draft PR #16). The single human coder (18.3) is
+a bottleneck for validating the judge, so this item adds agreement evidence among judges in
+the meantime. It is **not** a substitute for human validation and is exploratory throughout:
+H4's confirmatory rule is unchanged, and H4 is still decided by section 8 and item 18.6 from
+the κ of the primary judge (18.1) against the human pass-1 labels. The combination rule in
+21.4 is fixed before any judge label is opened: no judge label has been opened and no H4
+result exists (item 19), and the researcher has viewed neither.
+
+21. **Exploratory multi-judge coding.**
+    1. *Purpose.* Report how far judges from different model families agree on the same items,
+       and whether a majority of three judges agrees better with the human coder than the
+       primary judge alone. Nothing in this item changes a hypothesis, cell, code, threshold
+       or the confirmatory H4 test.
+    2. *Judges.* Two additional judges from model families other than the primary judge's
+       (`claude-opus-5.5`, Anthropic), called through the same GitHub Copilot SDK transport as
+       18.1 (isolated, tool-less session that refuses a substituted model). Candidates:
+       `gpt-5.6-sol` (OpenAI; the default model of agent-influence's checker, which uses the
+       same bridge) and `gemini-4-argon` (Google). Their availability through the SDK has not
+       been checked, because checking needs a call to the Copilot service. **Open:** the
+       researcher chooses the two models (one per family) before any call; they are recorded
+       here and in `config/experiment.yaml` (`cot_coding.judges`), and `judge.py run` refuses
+       any other model.
+    3. *Same procedure as the primary judge.* The frozen system prompt (SHA-256
+       `25fef2bccab8a3ba93521a54b0e4e07caf1132997b4ebb915d805d7e3facac12`, checked with
+       `--expect-system-sha256`), the frozen judge items file of
+       [config/coding/freeze-2026-11-11.json](../config/coding/freeze-2026-11-11.json)
+       (1,025 items, 1,022 calls needed, 3 `reasoning_absent`), the same output contract
+       ([components.md](components.md) J-2), at most two retries per item (18.1; no extra
+       attempts as in 19.3) and the same transport-failure rule (18.15). Coder ids are
+       `judge:<model>`. No stability re-code is run for the extra judges.
+    4. *Combination (fixed before any judge label is opened).* Per item and per field
+       (`reasoning_status`, the pass-1 answers and every code): the value given by at least
+       two of the three judges; no such value (a three-way split) gives `ambiguous`. When one
+       judge has no label for the item (`judge_failed`), the value of the remaining two if
+       they agree, otherwise `ambiguous`. When fewer than two judges have a label, the item has
+       no combined label and is reported as `ensemble_failed` (this case was not specified by
+       the researcher and is added here for completeness; it follows 18.1, which leaves failed
+       items uncoded). `ambiguous` counts as does not name for H4, as in the codebook. The
+       primary judge's labels are its main-run labels; analyses are reported with and without
+       the item labelled by the extra attempts of 19.3.
+    5. *Reported.* Per field: Cohen's κ for each judge pair and Fleiss' κ over the three
+       judges, each with its number of items; counts of `ambiguous` and `ensemble_failed`.
+       H4 computed (a) from the primary judge's labels and (b) from the combined labels, by
+       the same procedure; both are exploratory relative to the human comparison of 18.6.
+       When the human pass-1 labels exist: Cohen's κ against them for each judge and for the
+       combined label. An undefined κ is reported as undefined, never as a value.
+    6. *Order and sealing.* The extra judge runs happen before any judge label is unsealed.
+       Sealing (18.4) applies to the labels of all three judges until the hash of the human
+       pass-1 labels is recorded; the combination command requires that hash and, when given
+       the human file, checks it.
+    7. *Budget.* Up to 1,100 calls per extra judge (2,200 in total). **Open:** the researcher
+       must approve the budget before either run.
+    8. *Data authorization.* Item 18.10 authorized sending episode content to the Copilot
+       service for the judge of 18.1. **Open:** the researcher must confirm that this
+       authorization extends to the two extra models before any call.
+    9. *Implementation.* `judge.py run` accepts only the models listed in
+       `config/experiment.yaml` (`cot_coding.judges`); `tau_influence/ensemble.py` computes
+       the combination of 21.4 and the κ values of 21.5 from the label files
+       ([components.md](components.md) J-5, J-7, J-8), tested on synthetic labels only. Its
+       combined labels use the judge label format, so H4 (b) is computed by the same procedure
+       as H4 (a).
