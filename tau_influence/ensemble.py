@@ -1,4 +1,4 @@
-"""Exploratory multi-judge combination and agreement (amendment item 21, proposed).
+"""Exploratory multi-judge combination and agreement (amendment item 21).
 
 Combines the labels of three judges (``judge.py run`` label files, one coder per judge) with the
 rule fixed in amendment item 21 before any judge label was opened:

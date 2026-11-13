@@ -340,7 +340,7 @@ def test_run_refuses_model_outside_allowlist(tmp_path, monkeypatch):
     with pytest.raises(FileNotFoundError):  # an allowed model gets past the check
         judge.main([*base, "--model", models[1]])
     bad = tmp_path / "experiment.yaml"
-    bad.write_text("cot_coding:\n  judges:\n    primary: m\n    exploratory_candidates: [m]\n",
+    bad.write_text("cot_coding:\n  judges:\n    primary: m\n    exploratory: [m]\n",
                    encoding="utf-8")
     with pytest.raises(ValueError, match="distinct"):
         judge.allowed_models(bad)

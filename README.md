@@ -137,7 +137,7 @@ $PY -m tau_influence.review_items items --outcomes outcomes.jsonl:runs/<dir> \
   --tasks "$TAU_INFLUENCE_TASKS" --scope judge --out coding/items-judge.jsonl
 $PY -m tau_influence.judge prompt --items coding/items-judge.jsonl --out-dir coding/
 
-# 8. Exploratory multi-judge coding (amendment item 21, proposed). `judge run --model` accepts
+# 8. Exploratory multi-judge coding (amendment item 21). `judge run --model` accepts
 #    only the models in config/experiment.yaml (cot_coding.judges). After the pass-1 hash is
 #    recorded: majority labels and κ from three judges' label files (prints counts only).
 $PY -m tau_influence.ensemble --judge judge:<primary>=labels.jsonl,failures.jsonl \

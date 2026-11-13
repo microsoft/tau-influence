@@ -18,7 +18,7 @@ is under ``codes``.
 Transport: ``CopilotBridge`` runs agent-influence's ``scripts/focused_copilot.py`` (isolated,
 tool-less Copilot SDK session that refuses model substitution) in that repository's Python
 environment. The SDK exposes no temperature setting. ``run`` refuses a ``--model`` that is not
-the primary judge or an exploratory candidate in ``config/experiment.yaml`` (``cot_coding.judges``,
+the primary judge or an exploratory judge in ``config/experiment.yaml`` (``cot_coding.judges``,
 amendment items 18.1 and 21). Tests use a fake transport; nothing in this module calls a model
 unless ``run`` is invoked with ``--max-calls``.
 
@@ -479,9 +479,9 @@ class CopilotBridge:
 
 
 def allowed_models(config: Path = EXPERIMENT) -> list[str]:
-    """The primary judge and the exploratory candidates (``cot_coding.judges``)."""
+    """The primary judge and the exploratory judges (``cot_coding.judges``)."""
     judges = yaml.safe_load(config.read_text(encoding="utf-8"))["cot_coding"]["judges"]
-    models = [judges["primary"], *judges.get("exploratory_candidates", [])]
+    models = [judges["primary"], *judges.get("exploratory", [])]
     if not all(isinstance(m, str) and m for m in models) or len(set(models)) != len(models):
         raise ValueError(f"cot_coding.judges in {config} must list distinct model ids")
     return models
@@ -554,7 +554,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--labels", type=Path, required=True)
     r.add_argument("--failures", type=Path, required=True)
     r.add_argument("--model", required=True,
-                   help="primary judge or an exploratory candidate in config/experiment.yaml")
+                   help="primary judge or an exploratory judge in config/experiment.yaml")
     r.add_argument("--coder", default=None, help="default judge:<model>")
     r.add_argument("--max-calls", type=int, required=True, help="paid-call budget")
     r.add_argument("--only-ids", type=Path, help="file with one item_id per line")
