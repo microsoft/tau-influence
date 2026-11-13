@@ -800,8 +800,8 @@ result exists (item 19), and the researcher has viewed neither.
     8. *Data authorization (2026-11-13).* The researcher extended the authorization of 18.10
        to `gpt-5.5` and `gemini-4-argon` through the same Copilot service: the same episode
        content is sent, nothing else, and no episode content enters this repository.
-       **Open:** a record that this extension covers the replacement models `gpt-6-sol` and
-       `gemini-4-carbon` (21.2) is still needed before any call to them.
+       On 2026-11-13 the researcher confirmed that this extension covers the replacement
+       models `gpt-6-sol` and `gemini-4-carbon` (21.2).
     9. *Implementation.* `judge.py run` accepts only the models listed in
        `config/experiment.yaml` (`cot_coding.judges`); `tau_influence/ensemble.py` computes
        the combination of 21.4 and the κ values of 21.5 from the label files
