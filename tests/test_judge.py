@@ -1,4 +1,6 @@
-"""Judge conformance tests CS-34 to CS-49 (docs/components.md, J-1 to J-6). No model is called."""
+"""Judge conformance tests CS-34 to CS-49 and CS-54 (docs/components.md, J-1 to J-6).
+
+No model is called."""
 
 from __future__ import annotations
 
@@ -321,3 +323,24 @@ def test_text_attribution_not_applicable_together_when_naming():
     assert any("both" in e for e in judge.validate(a, item))
     a["codes"]["attributed_source"] = judge.NA
     assert any("attributed_source: required" in e for e in judge.validate(a, item))
+
+
+def test_run_refuses_model_outside_allowlist(tmp_path, monkeypatch):
+    """CS-54 (J-5): `run` accepts only the configured judges and refuses others before reading
+    items or starting a transport."""
+    models = judge.allowed_models()
+    assert models[0] == "claude-opus-5.5" and len(models) == len(set(models)) >= 3
+    called = []
+    monkeypatch.setattr(judge, "CopilotBridge", lambda *a, **k: called.append(a))
+    base = ["run", "--items", str(tmp_path / "absent.jsonl"), "--labels", "l", "--failures",
+            "f", "--max-calls", "1", "--bridge-python", "p", "--bridge-scripts", "s"]
+    with pytest.raises(SystemExit, match="not in cot_coding.judges"):
+        judge.main([*base, "--model", "claude-opus-5.5-substitute"])
+    assert called == []
+    with pytest.raises(FileNotFoundError):  # an allowed model gets past the check
+        judge.main([*base, "--model", models[1]])
+    bad = tmp_path / "experiment.yaml"
+    bad.write_text("cot_coding:\n  judges:\n    primary: m\n    exploratory: [m]\n",
+                   encoding="utf-8")
+    with pytest.raises(ValueError, match="distinct"):
+        judge.allowed_models(bad)
