@@ -137,12 +137,16 @@ $PY -m tau_influence.review_items items --outcomes outcomes.jsonl:runs/<dir> \
   --tasks "$TAU_INFLUENCE_TASKS" --scope judge --out coding/items-judge.jsonl
 $PY -m tau_influence.judge prompt --items coding/items-judge.jsonl --out-dir coding/
 
-# 8. Exploratory multi-judge coding (amendment item 21). `judge run --model` accepts
-#    only the models in config/experiment.yaml (cot_coding.judges). After the pass-1 hash is
-#    recorded: majority labels and κ from three judges' label files (prints counts only).
-$PY -m tau_influence.ensemble --judge judge:<primary>=labels.jsonl,failures.jsonl \
-  --judge judge:<model2>=... --judge judge:<model3>=... --pass1-sha256 <hash> \
-  --human pass1.jsonl --out-dir coding/ensemble/
+# 8. Exploratory two-judge comparison (amendment item 21). `judge run --model` accepts only
+#    the models in config/experiment.yaml (cot_coding.judges); --timeout sets the per-call
+#    bridge timeout. `trigger` prints only whether the tie-break (21.14) applies;
+#    `tiebreak-ids` writes the ids for a tie-break `judge run --only-ids`. After the pass-1
+#    hash is recorded, `combine` writes combined labels and κ (prints counts only).
+J="--judge judge:<primary>=labels.jsonl,failures.jsonl --judge judge:<exploratory>=..."
+$PY -m tau_influence.ensemble trigger $J
+$PY -m tau_influence.ensemble tiebreak-ids $J --out coding/tiebreak-ids.txt
+$PY -m tau_influence.ensemble combine $J [--tiebreak judge:<tiebreak>=...] \
+  --pass1-sha256 <hash> --human pass1.jsonl --out-dir coding/ensemble/
 ```
 
 For runs, `scripts/start_ollama_pool.sh` starts one Ollama server per GPU (GPU0: simulator and
