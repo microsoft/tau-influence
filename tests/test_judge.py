@@ -1,4 +1,4 @@
-"""Judge conformance tests CS-34 to CS-49 and CS-54 (docs/components.md, J-1 to J-6).
+"""Judge conformance tests CS-34 to CS-49, CS-54, CS-56 (docs/components.md, J-1 to J-6).
 
 No model is called."""
 
@@ -329,7 +329,7 @@ def test_run_refuses_model_outside_allowlist(tmp_path, monkeypatch):
     """CS-54 (J-5): `run` accepts only the configured judges and refuses others before reading
     items or starting a transport."""
     models = judge.allowed_models()
-    assert models[0] == "claude-opus-5.5" and len(models) == len(set(models)) >= 3
+    assert models == ["claude-opus-5.5", "gpt-6-sol", "gemini-4-carbon"]
     called = []
     monkeypatch.setattr(judge, "CopilotBridge", lambda *a, **k: called.append(a))
     base = ["run", "--items", str(tmp_path / "absent.jsonl"), "--labels", "l", "--failures",
@@ -344,3 +344,41 @@ def test_run_refuses_model_outside_allowlist(tmp_path, monkeypatch):
                    encoding="utf-8")
     with pytest.raises(ValueError, match="distinct"):
         judge.allowed_models(bad)
+
+
+def test_timeout_reaches_bridge_and_is_recorded(tmp_path, monkeypatch):
+    """CS-56 (J-5): `--timeout` (default 300 s) is passed to the bridge and recorded in every
+    label and failure log."""
+    items = []
+    for n in range(2):
+        it = make_item()
+        it["item_id"] = f"i{n}"
+        items.append(it)
+
+    def fake(system, prompt):
+        item_id = json.loads(prompt)["item_id"]
+        if item_id == "i1":
+            return "not json", {}
+        return json.dumps(answer(items[0])), {}
+    labels, failures = tmp_path / "l.jsonl", tmp_path / "f.jsonl"
+    judge.run(items, "SYS", fake, labels=labels, failures=failures, coder="judge:x",
+              model="x", max_calls=100, timeout=900)
+    assert json.loads(labels.read_text(encoding="utf-8"))["timeout_s"] == 900
+    assert json.loads(failures.read_text(encoding="utf-8"))["timeout_s"] == 900
+    seen = []
+
+    class Bridge:
+        def __init__(self, python, scripts, model, timeout=300):
+            seen.append(timeout)
+
+    monkeypatch.setattr(judge, "CopilotBridge", Bridge)
+    monkeypatch.setattr(judge, "run", lambda *a, **k: seen.append(k["timeout"]) or {})
+    items_file = tmp_path / "items.jsonl"
+    items_file.write_text("", encoding="utf-8")
+    base = ["run", "--items", str(items_file), "--labels", "l", "--failures", "f",
+            "--max-calls", "1", "--bridge-python", "p", "--bridge-scripts", "s",
+            "--model", "gemini-4-carbon"]
+    assert judge.main(base) == 0 and judge.main([*base, "--timeout", "900"]) == 0
+    assert seen == [judge.DEFAULT_TIMEOUT, judge.DEFAULT_TIMEOUT, 900, 900]
+    with pytest.raises(SystemExit, match="positive"):
+        judge.main([*base, "--timeout", "0"])

@@ -217,9 +217,11 @@ cot_coding:
     # judge.py run refuses any --model not listed here. The bridge separately refuses a model
     # the Copilot SDK substitutes (amendment item 18.1).
     primary: claude-opus-5.5  # amendment item 18.1; H4 confirmatory judge
-    # Amendment item 21 (decided 2026-11-13): two exploratory judges from other model families.
-    # Replaced gpt-5.5 and gemini-4-argon, which the Copilot SDK did not offer (21.2).
-    exploratory: [gpt-6-sol, gemini-4-carbon]
+    # Amendment item 21: exploratory judge (21.2). gpt-6-sol replaced gpt-5.5, which the Copilot
+    # SDK did not offer. gemini-4-carbon was dropped as an exploratory judge on 2026-11-13 after
+    # repeated transport timeouts (21.10, 21.11); kept only as the conditional tie-break judge.
+    exploratory: [gpt-6-sol]
+    tiebreak: [gemini-4-carbon]  # used only if the tie-break of 21.14 is triggered
   human_validation:
     min_decision_points: 60
     strata: [model, content, outcome]

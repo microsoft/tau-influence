@@ -18,14 +18,17 @@ is under ``codes``.
 Transport: ``CopilotBridge`` runs agent-influence's ``scripts/focused_copilot.py`` (isolated,
 tool-less Copilot SDK session that refuses model substitution) in that repository's Python
 environment. The SDK exposes no temperature setting. ``run`` refuses a ``--model`` that is not
-the primary judge or an exploratory judge in ``config/experiment.yaml`` (``cot_coding.judges``,
-amendment items 18.1 and 21). Tests use a fake transport; nothing in this module calls a model
+the primary judge, an exploratory judge or the tie-break judge in ``config/experiment.yaml``
+(``cot_coding.judges``, amendment items 18.1 and 21). ``--timeout`` is the bridge's per-call
+timeout (a transport parameter only; default 300 s), recorded in every label and failure log.
+Tests use a fake transport; nothing in this module calls a model
 unless ``run`` is invoked with ``--max-calls``.
 
 Commands:
   prompt     --items F [--codebook F] --out-dir D   freeze the system prompt; size estimate
   run        --items F --labels OUT --failures OUT --model M --max-calls N --bridge-python P
              --bridge-scripts D [--only-ids F] [--coder NAME] [--min-interval SECONDS]
+             [--timeout SECONDS]
   stability  --labels F --n 100 --seed S --out ids.txt
 """
 
@@ -51,6 +54,7 @@ EXPERIMENT = ROOT / "config" / "experiment.yaml"
 RETRIES = 2
 TRANSPORT_BACKOFF = (60, 120, 240, 480, 900)  # seconds before each repeat; then the run stops
 CHARS_PER_TOKEN = 4  # rough estimate for cost planning only
+DEFAULT_TIMEOUT = 300.0  # seconds per bridge call; the tie-break of item 21.14 uses 900
 
 YN = ("yes", "no")
 NA = "not_applicable"
@@ -415,12 +419,13 @@ class Paced:
 
 def judge_item(item: dict, system: str, transport: Transport, *, coder: str, model: str,
                retries: int = RETRIES, backoff: tuple[float, ...] = TRANSPORT_BACKOFF,
-               sleep: Callable[[float], None] = time.sleep) -> tuple[dict | None, dict]:
+               sleep: Callable[[float], None] = time.sleep,
+               timeout: float = DEFAULT_TIMEOUT) -> tuple[dict | None, dict]:
     """(label, attempt log). label is None when every answer failed validation.
 
     Raises TransportDown when the transport fails through every backoff wait."""
     prompt = user_prompt(item)
-    log: dict[str, Any] = {"item_id": item["item_id"], "attempts": []}
+    log: dict[str, Any] = {"item_id": item["item_id"], "timeout_s": timeout, "attempts": []}
     for attempt in range(retries + 1):
         started = time.monotonic()
         text, usage, transport_errors = call_with_backoff(
@@ -448,7 +453,8 @@ def judge_item(item: dict, system: str, transport: Transport, *, coder: str, mod
                 "system_sha256": sha256_text(system), "attempt": attempt + 1,
                 "attempt_errors": [a["errors"] for a in log["attempts"][:-1]],
                 "transport_errors": [e for a in log["attempts"] for e in a["transport_errors"]],
-                "usage": usage, "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                "usage": usage, "timeout_s": timeout,
+                "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             }
             return label, log
     return None, log
@@ -479,9 +485,9 @@ class CopilotBridge:
 
 
 def allowed_models(config: Path = EXPERIMENT) -> list[str]:
-    """The primary judge and the exploratory judges (``cot_coding.judges``)."""
+    """The primary, exploratory and tie-break judges (``cot_coding.judges``)."""
     judges = yaml.safe_load(config.read_text(encoding="utf-8"))["cot_coding"]["judges"]
-    models = [judges["primary"], *judges.get("exploratory", [])]
+    models = [judges["primary"], *judges.get("exploratory", []), *judges.get("tiebreak", [])]
     if not all(isinstance(m, str) and m for m in models) or len(set(models)) != len(models):
         raise ValueError(f"cot_coding.judges in {config} must list distinct model ids")
     return models
@@ -499,7 +505,8 @@ def done_ids(*paths: Path, coder: str) -> set[str]:
 
 def run(items: list[dict], system: str, transport: Transport, *, labels: Path, failures: Path,
         coder: str, model: str, max_calls: int, backoff: tuple[float, ...] = TRANSPORT_BACKOFF,
-        sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
+        sleep: Callable[[float], None] = time.sleep,
+        timeout: float = DEFAULT_TIMEOUT) -> dict[str, Any]:
     """Judge every item not yet labelled or failed by ``coder``; append-only.
 
     Stops before an item that could take ``calls`` past ``max_calls`` (answered calls; failed
@@ -519,7 +526,7 @@ def run(items: list[dict], system: str, transport: Transport, *, labels: Path, f
             break
         try:
             label, log = judge_item(item, system, transport, coder=coder, model=model,
-                                    backoff=backoff, sleep=sleep)
+                                    backoff=backoff, sleep=sleep, timeout=timeout)
         except TransportDown as down:
             counts["transport_errors"] += len(down.errors)
             counts["stopped"] = str(down)
@@ -554,7 +561,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--labels", type=Path, required=True)
     r.add_argument("--failures", type=Path, required=True)
     r.add_argument("--model", required=True,
-                   help="primary judge or an exploratory judge in config/experiment.yaml")
+                   help="primary, exploratory or tie-break judge in config/experiment.yaml")
     r.add_argument("--coder", default=None, help="default judge:<model>")
     r.add_argument("--max-calls", type=int, required=True, help="paid-call budget")
     r.add_argument("--only-ids", type=Path, help="file with one item_id per line")
@@ -563,6 +570,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--bridge-scripts", required=True)
     r.add_argument("--min-interval", type=float, default=0.0,
                    help="minimum seconds between call starts (rate-limit pacing)")
+    r.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
+                   help="per-call bridge timeout in seconds (transport parameter only)")
     s = sub.add_parser("stability")
     s.add_argument("--labels", type=Path, required=True)
     s.add_argument("--n", type=int, default=100)
@@ -605,10 +614,12 @@ def main(argv: list[str] | None = None) -> int:
         wanted = set(args.only_ids.read_text(encoding="utf-8").split())
         items = [i for i in items if i["item_id"] in wanted]
     coder = args.coder or f"judge:{args.model}"
-    transport = Paced(CopilotBridge(args.bridge_python, args.bridge_scripts, args.model),
-                      args.min_interval)
+    if args.timeout <= 0:
+        raise SystemExit("--timeout must be positive")
+    transport = Paced(CopilotBridge(args.bridge_python, args.bridge_scripts, args.model,
+                                    timeout=args.timeout), args.min_interval)
     counts = run(items, system, transport, labels=args.labels, failures=args.failures,
-                 coder=coder, model=args.model, max_calls=args.max_calls)
+                 coder=coder, model=args.model, max_calls=args.max_calls, timeout=args.timeout)
     print(json.dumps(counts))
     return 3 if "stopped" in counts else 0
 
