@@ -91,11 +91,12 @@ waves:
   frontier_extension:
     role: confirmatory, own model family and Holm correction; behaviour only (H1, H2, H2b)
     status: draft_not_run
+    data_authorization: granted 2026-11-16 by the researcher (Copilot service, agent runs only; 22.4)
     agent:
       model: claude-sonnet-5.5
       litellm_model: github_copilot/claude-sonnet-5.5
       model_mode: claude-sonnet-5.5
-      temperature: 0.0  # provider default if 0 is rejected at the pilot; recorded (22.3)
+      temperature: 0.7  # as wave 1; provider default if 0.7 is rejected at the pilot; recorded (22.3)
       reasoning_parameters: none sent
       record_per_request: [provider_model_id, version_or_fingerprint, usage, finish_reason, latency]
     user_simulator: {model: gemma3:27b, temperature: 0.0, serving: ollama on GPU2, digest: must equal wave 1}
