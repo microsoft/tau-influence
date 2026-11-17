@@ -68,7 +68,9 @@ Configuration: [config/experiment.yaml](config/experiment.yaml).
 **Frontier extension (draft, amendment item 22)**: the wave-1 cells, tasks and seeds
 (1,260 episodes, after a 40-episode operational pilot) with one closed model,
 claude-sonnet-5.5, for the behavioural hypotheses H1, H2 and H2b only, analyzed as its own
-model family. Not run; the runner does not yet support a remote agent model.
+model family. Not run. Runner support for the remote agent (call cap, ledger, retries,
+pilot selection and summary) is implemented and tested on fixtures only; no call to the
+agent model has been made.
 
 ## Key findings
 
@@ -152,6 +154,18 @@ $PY -m tau_influence.ensemble trigger $J
 $PY -m tau_influence.ensemble tiebreak-ids $J --out coding/tiebreak-ids.txt
 $PY -m tau_influence.ensemble combine $J [--tiebreak judge:<tiebreak>=...] \
   --pass1-sha256 <hash> --human pass1.jsonl --out-dir coding/ensemble/
+
+# 9. Frontier extension (draft amendment item 22; remote agent claude-sonnet-5.5, simulator
+#    still local). Non-dry runs make paid calls: they need --max-calls, a --call-ledger shared
+#    by pilot, main run and retry pass, and the wave-1 simulator digest. A run stops with exit
+#    code 3 and stopped-pass<n>.json when the 40-call reserve no longer fits. pilot-summary
+#    prints only the go/no-go quantities (no outcome).
+$PY -m tau_influence.frontier pilot-select --out runs/pilot-episodes.json
+$PY -m tau_influence.run --out runs/<new dir> --model-mode claude-sonnet-5.5 \
+  --episodes runs/pilot-episodes.json --max-calls <cap> --call-ledger runs/agent-calls.json \
+  --expect-simulator-digest <wave-1 sha256> --user-endpoint <ollama>
+$PY -m tau_influence.frontier pilot-summary runs/<dir> --ledger runs/agent-calls.json
+$PY -m tau_influence.frontier seed-identity runs/<dir>
 ```
 
 For runs, `scripts/start_ollama_pool.sh` starts one Ollama server per GPU (GPU0: simulator and

@@ -7,7 +7,9 @@ of the run it retries and adds a manifest for the pass.
 
 from __future__ import annotations
 
+import importlib.metadata
 import json
+import os
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -88,6 +90,38 @@ def ollama_serving_record(base_url: str, model: str) -> dict[str, Any]:
         rec["quantization"] = (show.get("details") or {}).get("quantization_level")
     except (OSError, ValueError) as exc:
         rec["error"] = f"{type(exc).__name__}: {exc}"
+    return rec
+
+
+def copilot_token_dir() -> Path:
+    """LiteLLM's ``github_copilot`` token directory (its own default and override)."""
+    return Path(os.environ.get("GITHUB_COPILOT_TOKEN_DIR")
+                or Path.home() / ".config" / "litellm" / "github_copilot")
+
+
+def remote_serving_record(mode: dict[str, Any]) -> dict[str, Any]:
+    """Serving record of a remote agent model (amendment item 22.11); no request is made.
+
+    Records the provider, the LiteLLM model string, the LiteLLM version and whether the
+    provider's token file exists. The token is never read. The provider-reported model id is
+    recorded per request instead of a digest.
+    """
+    provider = mode.get("provider")
+    rec: dict[str, Any] = {"kind": "remote", "provider": provider, "model": mode.get("model"),
+                           "litellm_version": None, "token_dir": None, "token_present": None,
+                           "error": None}
+    try:
+        rec["litellm_version"] = importlib.metadata.version("litellm")
+    except importlib.metadata.PackageNotFoundError:
+        rec["error"] = "litellm is not installed"
+    if provider == "github_copilot":
+        token_dir = copilot_token_dir()
+        rec["token_dir"] = str(token_dir)
+        rec["token_present"] = (token_dir / "access-token").is_file()
+        if not rec["token_present"]:
+            rec["error"] = rec["error"] or f"no access-token in {token_dir}"
+    else:
+        rec["error"] = rec["error"] or f"unsupported remote provider {provider!r}"
     return rec
 
 

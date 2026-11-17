@@ -16,6 +16,14 @@ model_modes:
   gpt-oss-20b-high:
     model: ollama_chat/gpt-oss:latest
     switch: {name: think, value: high}
+  # Amendment item 22 (frontier extension; behaviour only). A remote model: `provider` set, no
+  # reasoning switch, no Ollama endpoint. `temperature` overrides run_settings.agent_temperature
+  # for this mode; null sends none (provider default, 22.3).
+  claude-sonnet-5.5:
+    model: github_copilot/claude-sonnet-5.5
+    provider: github_copilot
+    switch: null
+    temperature: 0.7
 fixed_roles:
   user_simulator: ollama_chat/gemma3:27b
   nl_assertion_judge: ollama_chat/gemma3:27b

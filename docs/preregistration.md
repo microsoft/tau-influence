@@ -1040,7 +1040,10 @@ extension is reported (22.14).
         criterion or an exclusion. (e) A closed model may have been trained on
         τ-bench-family tasks; this cannot be checked.
     15. *Implementation required before the pilot.* Found by reading the code at commit
-        4e4208a; none is implemented by this item.
+        4e4208a; none is implemented by this item. Implemented on 2026-11-17 in a separate
+        pull request stacked on this item (branch `amend22-impl`; [components.md](components.md)
+        component 7, CS-57–CS-68); tested on fixtures and a fake transport only; no call to
+        the agent model has been made.
         1. `config/models.yaml` and `tau_influence/run.py`: a model-mode with no reasoning
            switch (`build_config` and `ReasoningCapture` require `switch`), and an agent
            temperature per model-mode (`run_settings` has one `agent_temperature`, 0.7), with
