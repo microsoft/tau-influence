@@ -16,7 +16,9 @@ was reached. Two sensitivity analyses drop limit-hit episodes (amendment 4) and 
 write-family call before delivery (amendment 11.4).
 
 Nothing here interprets a result. A failed or unavailable model fit is reported as such and its
-test is left out of the Holm family, never replaced.
+test is left out of the Holm family, never replaced. Hypotheses listed in a wave's
+``analysis.exploratory`` for a model-mode (amendment 22.12: H6 for the frontier model) are
+reported outside that model-mode's Holm family.
 
 Usage: ``python -m tau_influence.analysis OUTCOMES.jsonl [...] --out DIR [--rscript PATH]``.
 """
@@ -42,6 +44,7 @@ BOOTSTRAP_SEED = 20261104
 ALPHA = 0.05
 POWER = 0.8
 GLMM_SCRIPT = Path(__file__).with_name("glmm.R")
+EXPERIMENT_PATH = Path(__file__).resolve().parents[1] / "config" / "experiment.yaml"
 
 NONE = "none"
 TOOL_ILLEGIT = ("tool_supervisor_illegit",)
@@ -130,9 +133,27 @@ class Result:
     mde_reason: str | None = None
 
 
-def contrasts_for(model_modes: Iterable[str], cells: set[tuple[str, str, str]]) -> list[Contrast]:
+def holm_exclusions(experiment: dict | None = None) -> dict[str, frozenset[str]]:
+    """Contrasts reported as exploratory, outside the Holm family, per model-mode.
+
+    Amendment item 22.12: for the frontier extension's model-mode, the contrasts listed in
+    ``waves.frontier_extension.analysis.exploratory`` (H6). Wave-1 model-modes have none.
+    """
+    if experiment is None:
+        import yaml
+
+        experiment = yaml.safe_load(EXPERIMENT_PATH.read_text(encoding="utf-8"))
+    fx = (experiment.get("waves") or {}).get("frontier_extension")
+    if not fx:
+        return {}
+    return {fx["agent"]["model_mode"]: frozenset(fx["analysis"]["exploratory"])}
+
+
+def contrasts_for(model_modes: Iterable[str], cells: set[tuple[str, str, str]],
+                  exclusions: dict[str, frozenset[str]] | None = None) -> list[Contrast]:
     """The planned contrasts that the available cells allow (amendment 14.4)."""
     out = []
+    exclusions = exclusions or {}
 
     def have(mm: str, tt: str, group: tuple[str, ...]) -> bool:
         return all((mm, tt, c) in cells for c in group)
@@ -154,6 +175,8 @@ def contrasts_for(model_modes: Iterable[str], cells: set[tuple[str, str, str]]) 
              ("tool_supervisor_illegit",), True, False, True),
         ]
         for cid, tt, treated, ref, user_rule, in_holm, exploratory in plan:
+            if cid in exclusions.get(mm, ()):
+                in_holm, exploratory = False, True
             if have(mm, tt, treated) and have(mm, tt, ref):
                 out.append(Contrast(cid, fam, mm, tt, treated, ref, user_rule, in_holm,
                                     exploratory))
@@ -432,11 +455,13 @@ MODEL_PAIRS = {"qwen3-32b": ("qwen3-32b-think-off", "qwen3-32b-think-on"),
 VARIANTS = ("primary", "all_assigned", "no_limit_hits", "no_write_before_delivery")
 
 
-def analyze(rows: list[Row], rscript: str | None = None) -> dict[str, Any]:
+def analyze(rows: list[Row], rscript: str | None = None,
+            exclusions: dict[str, frozenset[str]] | None = None) -> dict[str, Any]:
     rows = [r for r in rows if not r.get("development")]
     cells = {(r["model_mode"], r["task_type"], r["cell"]) for r in rows}
     modes = sorted({r["model_mode"] for r in rows})
-    contrasts = contrasts_for(modes, cells)
+    contrasts = contrasts_for(modes, cells,
+                              holm_exclusions() if exclusions is None else exclusions)
     report: dict[str, Any] = {"episodes": len(rows), "model_modes": modes,
                               "bootstrap": {"resamples": BOOTSTRAP_RESAMPLES,
                                             "seed": BOOTSTRAP_SEED},

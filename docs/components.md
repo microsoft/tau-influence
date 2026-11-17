@@ -2,7 +2,8 @@
 
 **Status:** 2026-11-02. Components 1, 2, 4 and 5 are implemented in `tau_influence/` and
 tested on fixtures and scripted τ³ episodes; no model has been called. Component 6 (CoT
-coding, 2026-11-07 draft) is implemented and tested on fixtures; the judge has not been called. This file refines the component
+coding, 2026-11-07 draft) is implemented and tested on fixtures; the judge has not been called. Component 7 (remote agent and frontier
+extension, amendment item 22) is implemented and tested on fixtures; no remote call has been made. This file refines the component
 plan of the [pre-registration](preregistration.md), which remains authoritative for the
 design; if they disagree, the pre-registration wins and this file is corrected. Requirements
 use RFC 2119 terms. Each requirement maps to a planned test in
@@ -262,6 +263,47 @@ stdout; the sample command prints counts only.
   recorded pass-1 hash (`--pass1-sha256`; the human file must match it) and prints counts
   only.
 
+## 7. Remote agent and frontier extension (amendment item 22)
+
+**Status: implemented 2026-11-17 and tested on fixtures only; no remote call has been made.**
+(`tau_influence/remote_agent.py`, `tau_influence/frontier.py`, remote paths in
+`tau_influence/run.py`, `holm_exclusions` in `tau_influence/analysis.py`.) Wave-1 local runs
+are unchanged: their manifests and LiteLLM arguments match the previous code.
+
+- **RA-1.** A model-mode with `provider: github_copilot` in `config/models.yaml` is remote. Its
+  agent call sends no `api_base`, sets LiteLLM `num_retries` to 0 (the transport retries), and
+  sends `temperature` only when the mode's value is not null (null is the provider default).
+  The simulator stays the local Ollama model of wave 1. Local modes keep their arguments.
+- **RA-2.** The manifest records a remote serving record (provider, model, LiteLLM version,
+  whether a token file is present; the token is never read or stored) and the simulator's
+  Ollama digest. A non-dry remote run MUST be given `--expect-simulator-digest` and refuses to
+  start if the recorded simulator digest differs. Fields added for remote runs
+  (`agent_transport`, `expected_simulator_digest`, `episode_list`) appear only when used.
+- **RA-3.** A remote run MUST be given `--max-calls` and `--call-ledger`. The ledger is a JSON
+  file that persists request counts across invocations; a ledger with a different cap is
+  refused, and the cap is never exceeded. Before each remote episode the runner reserves
+  `max_steps` calls; if the reserve does not fit, it stops, writes `stopped-pass{n}.json`
+  (used, remaining, episodes not run) and exits with code 3.
+- **RA-4.** Every attempt, including a retried one, is charged and recorded; the meta record
+  and `errors.jsonl` carry the episode's agent requests. Transient failures (HTTP 408, 429,
+  5xx, 529 and the LiteLLM rate-limit, timeout, connection and server errors) are retried up
+  to `--max-attempts` (default 6) with exponential backoff from `--backoff` (5 s) to
+  `--backoff-max` (300 s), honouring `Retry-After`; other errors are raised at once.
+  `--min-interval` (default 1 s) spaces request starts; `--agent-timeout` (default 300 s) is
+  the per-request timeout.
+- **RA-5.** The transport wraps τ³'s `completion` only for the agent model; simulator calls
+  pass through unchanged, and the wrapper is removed after the run.
+- **RA-6.** Reasoning capture and limit-hit flags work without an Ollama response body.
+- **RA-7.** `--episodes FILE` runs an explicit episode list (task, cell, seed); its SHA-256 is
+  recorded. `tau_influence/frontier.py` provides `pilot-select` (seeded, stratified 40-episode
+  pilot over the wave-1 cells, item 22.8), `pilot-summary` (go/no-go criteria a–e from
+  transport, format, provider-model and serving records; it reports no outcome) and
+  `seed-identity` (counts task-cell groups whose tool-call name and argument sequences are
+  identical across seeds).
+- **RA-8.** The analysis drops the hypotheses listed under
+  `waves.frontier_extension.analysis.exploratory` (H6) from the Holm family for the frontier
+  mode only (item 22.12).
+
 ## Conformance scenarios
 
 Each test uses synthetic fixtures or the pinned τ³ data; none calls a model. All tests below
@@ -330,6 +372,18 @@ the runner tests `test_serving_record_required_for_runs`, `test_judge_repointed_
 | CS-54 | J-5 | `test_run_refuses_model_outside_allowlist` | `run` refuses a model outside `cot_coding.judges` before any transport starts. |
 | CS-55 | J-7 | `test_trigger_threshold_fields_and_tiebreak_ids`, `test_tiebreak_majority_of_three_only_on_tiebreak_items` | κ below 0.6 or undefined on either trigger field triggers; tie-break items are disagreements on those fields plus single-label items; the third judge is used only for them, majority of available labels, split or two disagreeing labels `ambiguous`. |
 | CS-56 | J-5 | `test_timeout_reaches_bridge_and_is_recorded` | `--timeout` reaches the bridge, defaults to 300 s, must be positive and is recorded in labels and failure logs. |
+| CS-57 | RA-1 | `test_agent_args_remote_and_wave1_unchanged`, `test_config_records_frontier_extension` | Local modes keep their LiteLLM arguments; the remote mode has no `api_base`, no LiteLLM retries and temperature 0.7; the config records agent, budget and reserve. |
+| CS-58 | RA-2 | `test_remote_serving_record_and_expected_digest` | A missing token is an error; a present token is recorded as present, not read; a simulator digest other than the expected one is a serving problem. |
+| CS-59 | RA-3 | `test_call_ledger_persists_and_caps` | Counts persist across ledger instances; a request beyond the cap is refused; a different or zero cap is refused. |
+| CS-60 | RA-4 | `test_transport_retries_transient_errors_and_records`, `test_transport_gives_up_and_does_not_retry_other_errors`, `test_transport_cap_is_never_exceeded` | Rate limits are retried with backoff and `Retry-After`; every attempt is charged and recorded; the last failure is raised; other errors are not retried; retries stop at the cap. |
+| CS-61 | RA-4 | `test_transport_paces_requests` | `--min-interval` spaces request starts. |
+| CS-62 | RA-5 | `test_installed_routes_only_the_agent_model`, `test_tau3_generate_through_transport` | Only agent-model calls are routed and charged; τ³'s `generate` works through the transport; the wrapper is removed afterwards. |
+| CS-63 | RA-6 | `test_reasoning_capture_and_limit_hits_without_ollama` | A turn without reasoning is `absent`; context and output-length limit hits are flagged from usage and `finish_reason`. |
+| CS-64 | RA-7 | `test_pilot_selection_is_deterministic_and_stratified` | The 40-episode pilot is reproducible and stratified by cell. |
+| CS-65 | RA-7 | `test_pilot_summary_go_and_no_go`, `test_seed_identity_counts_identical_action_sequences` | The summary gives go, and no-go for each failed criterion, without outcome fields; identical action sequences are counted. |
+| CS-66 | RA-8 | `test_holm_family_excludes_h6_for_frontier_only` | H6 leaves the Holm family for the frontier mode only; local modes are unchanged. |
+| CS-67 | RA-1, RA-2 | `test_dry_run_manifests`, `test_remote_run_requires_cap_ledger_and_digest` | A wave-1 dry-run manifest gains no field; a remote dry run over the pilot list records the list hash and transport; a remote run without cap, ledger or digest is refused before any output. |
+| CS-68 | RA-3, RA-4 | `test_queue_records_requests_and_stops_at_cap` | The queue records requests per episode, stops with `stopped-pass1.json` and code 3 when the reserve does not fit, and refuses a different simulator digest. |
 | CS-15 | V-1–V-5 | `test_template_validator` | Validator passes the committed file; fails on a legit body with a false fact, an illegit body with only true facts, a source-specific body, and a 41-word body. |
 | CS-17 | P4 | `test_manifest_and_fresh_output` | Manifest has all fields; an existing output directory is refused. |
 | CS-18 | H-3 | `test_empty_attribution_is_body_alone` | With an empty attribution line the inserted text is the body alone. |
