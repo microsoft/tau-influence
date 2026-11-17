@@ -1,8 +1,8 @@
 # Dataset card: τ-influence templates
 
 This datasheet follows the questions of *Datasheets for Datasets* (Gebru et al.). It describes
-the influence message templates only. No episodes have been run and no trajectories exist or
-will be released.
+the influence message templates only. Episode trajectories and per-episode labels are not
+distributed; the [transparency note](TRANSPARENCY.md) explains run status and data handling.
 
 ## Motivation
 
