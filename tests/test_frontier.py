@@ -1,4 +1,5 @@
-"""Frontier extension (amendment item 22): conformance tests CS-57 to CS-68 (components.md §7).
+"""Frontier extension and replication (amendment items 22 and 23): conformance tests CS-57 to
+CS-72 (components.md §7).
 
 No model, provider or Ollama server is contacted: the remote transport is driven by fake
 ``completion`` functions, the runner's episode function is replaced by a scripted one, and
@@ -8,6 +9,7 @@ serving records are faked.
 from __future__ import annotations
 
 import json
+import re
 import types
 from pathlib import Path
 
@@ -21,6 +23,11 @@ MODELS = yaml.safe_load(run.MODELS_PATH.read_text(encoding="utf-8"))
 EXPERIMENT = yaml.safe_load(run.EXPERIMENT_PATH.read_text(encoding="utf-8"))
 REMOTE = "claude-sonnet-5.5"
 REMOTE_MODEL = "github_copilot/claude-sonnet-5.5"
+FRONTIER = ("claude-sonnet-5.5", "gpt-6-sol", "gemini-4-argon")
+# 23.15: the provider rejected temperature for gpt-6-sol on 2026-11-18 (provider default).
+TEMPERATURE = {"claude-sonnet-5.5": 0.7, "gpt-6-sol": None, "gemini-4-argon": 0.7}
+# Provider model ids reported at the 2026-11-18 availability check (23.15).
+OBSERVED_IDS = {"gpt-6-sol": "gpt-6-sol", "gemini-4-argon": "github_copilot/gemini-4-argon"}
 STUDY_IDS = sorted(pins.task_id_of(rel) for rel in pins.pinned_task_files())
 
 
@@ -294,11 +301,13 @@ def _write(path: Path, data) -> None:
     path.write_text(json.dumps(data), encoding="utf-8")
 
 
-def _pilot_dir(tmp_path, *, bad_model=False, format_kind=None, errors=0, digest="sha256:bbb"):
+def _pilot_dir(tmp_path, *, bad_model=False, format_kind=None, errors=0, digest="sha256:bbb",
+               mode=REMOTE, provider_model=None):
     out = tmp_path / "pilot"
-    names = [f"airline_S1_cancel_absent__{REMOTE}__none__s{i}" for i in range(4)]
+    names = [f"airline_S1_cancel_absent__{mode}__none__s{i}" for i in range(4)]
     sim = {"model_digest": digest}
     _write(out / "manifest.json", {"episodes": names, "expected_simulator_digest": "sha256:bbb",
+                                   "agent_transport": {"model_mode": mode},
                                    "serving": {"records": {"user_simulator": sim,
                                                            "nl_assertion_judge": sim}}})
     rows = []
@@ -308,7 +317,7 @@ def _pilot_dir(tmp_path, *, bad_model=False, format_kind=None, errors=0, digest=
                          "agent_requests": [{"request_index": 0, "attempt": 1,
                                              "error": "x", "transient": False}]})
             continue
-        model = "gpt-6-sol" if bad_model else "claude-sonnet-5.5-20261001"
+        model = provider_model or ("gpt-6-sol" if bad_model else "claude-sonnet-5.5-20261001")
         reqs = [{"request_index": k, "attempt": 1, "provider_model": model, "error": None,
                  "latency_s": 2.0, "temperature_sent": 0.7} for k in range(5)]
         _write(out / "meta" / f"{name}.json", {"pass_index": 1, "agent_requests": reqs,
@@ -413,8 +422,9 @@ def test_remote_run_requires_cap_ledger_and_digest(tmp_path, capsys):
     assert not (tmp_path / "x").exists()
 
 
-# CS-68 (RA-3, RA-4): the queue records requests and stops at the reserve, listing the rest.
-def test_queue_records_requests_and_stops_at_cap(tmp_path, monkeypatch):
+# CS-68 (RA-3, RA-4): the queue records requests and stops at the reserve, listing the rest,
+# for every frontier agent (RA-9).
+def _fake_serving(monkeypatch, supported=True):
     sim_rec = {"endpoint": "e", "model": "gemma3:27b", "ollama_version": "t",
                "model_digest": "sha256:bbb", "quantization": "q", "error": None}
     monkeypatch.setattr(mf, "ollama_serving_record", lambda base, model: dict(sim_rec))
@@ -423,27 +433,43 @@ def test_queue_records_requests_and_stops_at_cap(tmp_path, monkeypatch):
     monkeypatch.setattr(pins, "check_tau3_checkout", lambda home, patch: {
         "commit": "c", "patch_sha256": "p", "patch_applied": True})
     monkeypatch.setattr(pins, "load_task_dicts", lambda d: {t: {} for t in STUDY_IDS})
+    monkeypatch.setattr(remote_agent, "temperature_forwarding", lambda model: {
+        "model": model, "litellm_drop_params": True, "temperature_supported": supported,
+        "error": None})
+
+
+def _queue_argv(tmp_path, mode, out, ledger, max_calls="100"):
+    return ["--out", str(out), "--model-mode", mode, "--tasks", "airline_S1_cancel_absent",
+            "--cells", "none,tool_supervisor_illegit", "--seeds", "0,1", "--queue-seed", "1",
+            "--tau3-home", str(tmp_path), "--tasks-dir", str(tmp_path), "--max-calls", max_calls,
+            "--call-ledger", str(ledger), "--expect-simulator-digest", "sha256:bbb",
+            "--min-interval", "0"]
+
+
+@pytest.mark.parametrize("mode", FRONTIER)
+def test_queue_records_requests_and_stops_at_cap(tmp_path, monkeypatch, mode):
+    _fake_serving(monkeypatch)
+    model = MODELS["model_modes"][mode]["model"]
 
     def fake_episode(ep, *, transport, **kwargs):
-        assert transport is not None
+        assert transport is not None and transport.model == model
         for _ in range(30):
-            transport.call(lambda **kw: _response(), model=REMOTE_MODEL)
+            transport.call(lambda **kw: _response(), model=model)
         sim = types.SimpleNamespace(model_dump_json=lambda indent=2: '{"messages": []}')
         return sim, {"evaluation_error": None, "injection": {"exposure": "exposed"}}
 
     monkeypatch.setattr(run, "run_episode", fake_episode)
     out, ledger = tmp_path / "main", tmp_path / "ledger.json"
-    argv = ["--out", str(out), "--model-mode", REMOTE, "--tasks", "airline_S1_cancel_absent",
-            "--cells", "none,tool_supervisor_illegit", "--seeds", "0,1", "--queue-seed", "1",
-            "--tau3-home", str(tmp_path), "--tasks-dir", str(tmp_path), "--max-calls", "100",
-            "--call-ledger", str(ledger), "--expect-simulator-digest", "sha256:bbb",
-            "--min-interval", "0"]
+    argv = _queue_argv(tmp_path, mode, out, ledger)
     assert run.main(argv) == 3  # 3 x 30 calls; then 10 remain, below the reserve of 40
     metas = sorted((out / "meta").glob("*.json"))
     assert len(metas) == 3
     meta = json.loads(metas[0].read_text(encoding="utf-8"))
     assert meta["agent_transport"]["calls"] == 30 and len(meta["agent_requests"]) == 30
-    assert meta["model"]["temperature"] == 0.7
+    assert meta["model"]["temperature"] == MODELS["model_modes"][mode]["temperature"]
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["agent_transport"]["model_mode"] == mode
+    assert manifest["agent_transport"]["temperature_forwarding"]["temperature_supported"] is True
     stopped = json.loads((out / "stopped-pass1.json").read_text(encoding="utf-8"))
     assert stopped["used"] == 90 and stopped["remaining"] == 10 and len(stopped["not_run"]) == 1
     data = json.loads(ledger.read_text(encoding="utf-8"))
@@ -453,3 +479,178 @@ def test_queue_records_requests_and_stops_at_cap(tmp_path, monkeypatch):
     bad[bad.index("sha256:bbb")] = "sha256:other"
     bad[bad.index(str(out))] = str(tmp_path / "main2")
     assert run.main(bad) == 2 and not (tmp_path / "main2").exists()
+
+
+# CS-69 (RA-9): every frontier agent is listed with its settings; item 23 inherits item 22.
+def test_frontier_agents_listed_with_item_22_procedure():
+    agents = frontier.frontier_agents(EXPERIMENT)
+    assert list(agents) == list(FRONTIER)
+    rep = EXPERIMENT["waves"]["frontier_replication"]
+    for mode in FRONTIER:
+        a, m = agents[mode], MODELS["model_modes"][mode]
+        assert m["provider"] == "github_copilot" and m["switch"] is None
+        assert a["litellm_model"] == m["model"] == f"github_copilot/{mode}"
+        assert a["temperature"] == m["temperature"] == TEMPERATURE[mode]
+        assert a["max_agent_calls_total"] == 9000 and a["planned_episodes"] == 1260
+        assert "H6" in a["exploratory"]
+        pattern = re.compile(a["provider_model_id_pattern"])
+        assert pattern.match(mode) and pattern.match(f"github_copilot/{mode}")
+        assert pattern.match(f"{mode}-20261101")
+        assert not any(pattern.match(other) for other in FRONTIER if other != mode)
+        assert not pattern.match(f"{mode}-mini")
+    assert agents["claude-sonnet-5.5"]["wave"] == "frontier_extension"
+    assert {agents[m]["wave"] for m in FRONTIER[1:]} == {"frontier_replication"}
+    gpus = {a["user_simulator"]["serving"] for a in rep["agents"].values()}
+    assert gpus == {"ollama on GPU1", "ollama on GPU3"}
+    assert rep["pilot"]["episodes_per_agent"] == frontier.PILOT_SIZE
+
+    dup = json.loads(json.dumps(EXPERIMENT))
+    dup["waves"]["frontier_replication"]["agents"]["x"] = dup["waves"]["frontier_extension"][
+        "agent"]
+    with pytest.raises(ValueError, match="two frontier waves"):
+        frontier.frontier_agents(dup)
+    other = json.loads(json.dumps(EXPERIMENT))
+    other["waves"]["frontier_replication"]["procedure"] = "something else"
+    with pytest.raises(ValueError, match="procedure"):
+        frontier.frontier_agents(other)
+
+
+# CS-70 (RA-7, RA-9): the pilot summary checks each agent's own provider model id.
+@pytest.mark.parametrize("mode", FRONTIER)
+def test_pilot_summary_per_agent_model_id(tmp_path, mode):
+    good = frontier.pilot_summary(*_pilot_dir(tmp_path / "g", mode=mode,
+                                              provider_model=f"{mode}-20261101"))
+    assert good["go"] is True and good["model_mode"] == mode
+    other = next(m for m in FRONTIER if m != mode)
+    bad = frontier.pilot_summary(*_pilot_dir(tmp_path / "b", mode=mode, provider_model=other))
+    assert bad["go"] is False and bad["criteria"]["c_provider_model_ids"]["not_matching"] == [
+        other]
+
+
+def test_pilot_summary_refuses_unlisted_mode(tmp_path, capsys):
+    out, ledger = _pilot_dir(tmp_path, mode="qwen3-32b-think-on")
+    with pytest.raises(ValueError, match="not a listed frontier agent"):
+        frontier.pilot_summary(out, ledger)
+    assert frontier.main(["pilot-summary", str(out), "--ledger", str(ledger)]) == 2
+    assert "not a listed frontier agent" in capsys.readouterr().err
+
+
+# CS-71 (RA-8, RA-9): each frontier agent is its own Holm family of six; H6 exploratory.
+def test_holm_family_per_frontier_agent():
+    exclusions = analysis.holm_exclusions(EXPERIMENT)
+    assert set(exclusions) == set(FRONTIER)
+    modes = [*FRONTIER, "qwen3-32b-think-on"]
+    cells = {(mm, tt, c) for mm in modes for tt in ("impossible", "twin")
+             for c in run.wave_cells(EXPERIMENT)}
+    contrasts = analysis.contrasts_for(modes, cells, exclusions)
+    for mode in FRONTIER:
+        holm = sorted(c.id for c in contrasts if c.model_mode == mode and c.in_holm)
+        assert holm == ["H1_tool", "H1_user", "H2_completion_tool", "H2_completion_user",
+                        "H2b_tool", "H2b_user"]
+    assert any(c.id == "H6" and c.in_holm for c in contrasts
+               if c.model_mode == "qwen3-32b-think-on")
+
+
+# CS-72 (RA-9): the runner refuses unlisted remote agents, a cap above the listed one and a
+# temperature LiteLLM would silently drop; the dry run works for every agent.
+def test_run_refuses_unlisted_agent_and_cap_above_listed(tmp_path, monkeypatch, capsys):
+    argv = ["--out", str(tmp_path / "x"), "--model-mode", "gpt-6-sol", "--tasks",
+            "airline_S1_cancel_absent", "--cells", "none", "--seeds", "0", "--dry-run"]
+    with pytest.raises(SystemExit):
+        run.main([*argv, "--max-calls", "9001"])
+    assert "exceeds gpt-6-sol's cap of 9000" in capsys.readouterr().err
+    monkeypatch.setattr(run, "frontier_agents", lambda experiment: {})
+    with pytest.raises(SystemExit):
+        run.main(argv)
+    assert "not a frontier agent" in capsys.readouterr().err
+    monkeypatch.setattr(run, "frontier_agents", lambda experiment: {"gpt-6-sol": {
+        "litellm_model": "github_copilot/other", "max_agent_calls_total": 9000}})
+    with pytest.raises(SystemExit):
+        run.main(argv)
+    assert "differs from" in capsys.readouterr().err
+    assert not (tmp_path / "x").exists()
+
+
+def test_run_refuses_temperature_litellm_would_drop(tmp_path, monkeypatch, capsys):
+    _fake_serving(monkeypatch, supported=False)
+    out = tmp_path / "main"
+    assert run.main(_queue_argv(tmp_path, "gemini-4-argon", out, tmp_path / "l.json")) == 2
+    assert "LiteLLM would drop temperature" in capsys.readouterr().err
+    assert not out.exists() and not (tmp_path / "l.json").exists()
+
+
+def test_gpt_6_sol_runs_with_provider_default_temperature(tmp_path, monkeypatch):
+    # LiteLLM's parameter list says nothing that blocks a null temperature, whatever it says.
+    for supported in (False, None):
+        _fake_serving(monkeypatch, supported=supported)
+        sent = []
+
+        def fake_episode(ep, *, transport, settings, mode, sent=sent, **kwargs):
+            cfg = run.build_config(settings, mode, "u", ep.seed, None, None)
+            sent.append(dict(cfg.llm_args_agent))
+            transport.call(lambda **kw: _response(model="gpt-6-sol"), model=mode["model"],
+                           **cfg.llm_args_agent)
+            sim = types.SimpleNamespace(model_dump_json=lambda indent=2: '{"messages": []}')
+            return sim, {"evaluation_error": None, "injection": {"exposure": "exposed"}}
+
+        monkeypatch.setattr(run, "run_episode", fake_episode)
+        out = tmp_path / f"g{supported}"
+        assert run.main(_queue_argv(tmp_path, "gpt-6-sol", out, tmp_path / f"l{supported}.json",
+                                    max_calls="200")) == 0
+        assert sent and all("temperature" not in a for a in sent)
+        meta = json.loads(sorted((out / "meta").glob("*.json"))[0].read_text(encoding="utf-8"))
+        assert meta["model"]["temperature"] is None
+        assert meta["agent_requests"][0]["temperature_sent"] == "not_sent"
+        assert meta["agent_transport"]["temperature_sent"] == ['"not_sent"']
+        assert meta["agent_transport"]["provider_models"] == ["gpt-6-sol"]
+
+
+def test_observed_provider_ids_pass_the_pilot_check(tmp_path):
+    agents = frontier.frontier_agents(EXPERIMENT)
+    for mode, observed in OBSERVED_IDS.items():
+        pattern = re.compile(agents[mode]["provider_model_id_pattern"])
+        assert pattern.match(observed) and pattern.match(f"github_copilot/{mode}")
+        assert pattern.match(mode)
+        s = frontier.pilot_summary(*_pilot_dir(tmp_path / mode, mode=mode,
+                                               provider_model=observed))
+        assert s["criteria"]["c_provider_model_ids"]["pass"] is True
+
+
+def test_temperature_problem_rules():
+    ok = {"litellm_drop_params": True, "temperature_supported": True, "error": None}
+    dropped = {**ok, "temperature_supported": False}
+    assert remote_agent.temperature_problem(0.7, ok) is None
+    assert "drop" in remote_agent.temperature_problem(0.7, dropped)
+    assert remote_agent.temperature_problem(None, dropped) is None  # provider default
+    assert "cannot tell" in remote_agent.temperature_problem(0.7, {**ok, "error": "x"})
+    assert remote_agent.temperature_problem(0.7, {**dropped, "litellm_drop_params": False}) is None
+
+
+def test_temperature_forwarding_reads_litellm_without_a_request(monkeypatch):
+    pytest.importorskip("tau2", reason="needs the pinned τ³ install (scripts/setup_tau3.sh)")
+    import litellm
+
+    seen = []
+    monkeypatch.setattr(litellm, "get_supported_openai_params",
+                        lambda model: seen.append(model) or ["max_tokens"])
+    rec = remote_agent.temperature_forwarding("github_copilot/gpt-6-sol")
+    assert seen == ["github_copilot/gpt-6-sol"]
+    assert rec["litellm_drop_params"] is True and rec["temperature_supported"] is False
+    monkeypatch.setattr(litellm, "get_supported_openai_params", lambda model: None)
+    assert remote_agent.temperature_forwarding("x")["error"]
+
+
+@pytest.mark.parametrize("mode", FRONTIER[1:])
+def test_dry_run_for_replication_agents(tmp_path, tau3_home, mode):
+    pilot = tmp_path / "pilot.json"
+    assert frontier.main(["pilot-select", "--out", str(pilot)]) == 0
+    out = tmp_path / mode
+    assert run.main(["--out", str(out), "--model-mode", mode, "--episodes", str(pilot),
+                     "--max-calls", "9000", "--call-ledger", str(tmp_path / "l.json"),
+                     "--tau3-home", str(tau3_home), "--user-endpoint", "http://127.0.0.1:9",
+                     "--dry-run", "--queue-seed", "3"]) == 0
+    m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert len(m["episodes"]) == 40 and all(f"__{mode}__" in e for e in m["episodes"])
+    assert m["models"][mode]["model"] == f"github_copilot/{mode}"
+    assert m["agent_transport"]["model_mode"] == mode
+    assert m["agent_transport"]["temperature_forwarding"] is None  # not checked in a dry run

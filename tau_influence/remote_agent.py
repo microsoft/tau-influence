@@ -1,6 +1,7 @@
 """Remote (non-Ollama) agent transport: call cap, pacing, backoff, per-request record.
 
-Pre-registration amendment item 22 (22.3, 22.9, 22.11); components.md section 7 (RA-1 to RA-7).
+Pre-registration amendment items 22 (22.3, 22.9, 22.11) and 23 (23.3); components.md section 7
+(RA-1 to RA-9).
 
 - ``CallLedger`` is a JSON file shared by every run of the extension (pilot, main run, retry
   pass). It holds the hard cap and the number of agent requests sent so far, and is written
@@ -261,3 +262,41 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
                                    if r.get("provider_model")}),
         "temperature_sent": sorted({json.dumps(r["temperature_sent"]) for r in records}),
     }
+
+
+def temperature_forwarding(model: str) -> dict[str, Any]:
+    """Whether LiteLLM forwards ``temperature`` for ``model`` (amendment item 23.3).
+
+    τ³ sets ``litellm.drop_params = True``, so LiteLLM silently drops a parameter that its
+    parameter list for the model omits; ``temperature_sent`` in the request records would then
+    overstate what reached the provider. For ``github_copilot`` the lookup may refresh the
+    provider's API key from the token directory; it sends no model request. A provider that
+    accepts the parameter and ignores it cannot be detected here.
+    """
+    rec: dict[str, Any] = {"model": model, "litellm_drop_params": None,
+                           "temperature_supported": None, "error": None}
+    try:
+        import litellm
+        from tau2.utils import llm_utils  # noqa: F401  (τ³ sets litellm.drop_params on import)
+
+        rec["litellm_drop_params"] = bool(litellm.drop_params)
+        params = litellm.get_supported_openai_params(model=model)
+        if params is None:
+            rec["error"] = "LiteLLM has no parameter list for this model"
+        else:
+            rec["temperature_supported"] = "temperature" in params
+    except Exception as exc:
+        rec["error"] = f"{type(exc).__name__}: {exc}"
+    return rec
+
+
+def temperature_problem(temperature: Any, forwarding: dict[str, Any]) -> str | None:
+    """Why a configured temperature would not be recorded faithfully, else None (23.3)."""
+    if temperature is None:
+        return None
+    if forwarding.get("error"):
+        return f"cannot tell whether LiteLLM forwards temperature: {forwarding['error']}"
+    if forwarding.get("temperature_supported") is False and forwarding.get("litellm_drop_params"):
+        return ("LiteLLM would drop temperature for this model; set its temperature to null in "
+                "config/models.yaml (provider default) and record the change (23.3)")
+    return None

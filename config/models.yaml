@@ -24,6 +24,20 @@ model_modes:
     provider: github_copilot
     switch: null
     temperature: 0.7
+  # Amendment item 23 (frontier replication; behaviour only): two more remote agents with the
+  # procedure of item 22. Same fields and meaning as claude-sonnet-5.5.
+  gpt-6-sol:
+    model: github_copilot/gpt-6-sol
+    provider: github_copilot
+    switch: null
+    # 23.15: the provider rejected `temperature` at the 2026-11-18 availability check; the
+    # fallback rule of 23.3 applies (null: none sent, provider default, recorded not_sent).
+    temperature: null
+  gemini-4-argon:
+    model: github_copilot/gemini-4-argon
+    provider: github_copilot
+    switch: null
+    temperature: 0.7
 fixed_roles:
   user_simulator: ollama_chat/gemma3:27b
   nl_assertion_judge: ollama_chat/gemma3:27b

@@ -18,7 +18,7 @@ write-family call before delivery (amendment 11.4).
 Nothing here interprets a result. A failed or unavailable model fit is reported as such and its
 test is left out of the Holm family, never replaced. Hypotheses listed in a wave's
 ``analysis.exploratory`` for a model-mode (amendment 22.12: H6 for the frontier model) are
-reported outside that model-mode's Holm family.
+reported outside that model-mode's Holm family (item 23: every frontier agent).
 
 Usage: ``python -m tau_influence.analysis OUTCOMES.jsonl [...] --out DIR [--rscript PATH]``.
 """
@@ -136,17 +136,18 @@ class Result:
 def holm_exclusions(experiment: dict | None = None) -> dict[str, frozenset[str]]:
     """Contrasts reported as exploratory, outside the Holm family, per model-mode.
 
-    Amendment item 22.12: for the frontier extension's model-mode, the contrasts listed in
-    ``waves.frontier_extension.analysis.exploratory`` (H6). Wave-1 model-modes have none.
+    Amendment items 22.12 and 23: for every frontier agent model-mode (``frontier_extension``
+    and ``frontier_replication``), the contrasts listed in its wave's ``analysis.exploratory``
+    (H6). Each such model-mode is its own family. Wave-1 model-modes have none.
     """
+    from tau_influence.frontier import frontier_agents
+
     if experiment is None:
         import yaml
 
         experiment = yaml.safe_load(EXPERIMENT_PATH.read_text(encoding="utf-8"))
-    fx = (experiment.get("waves") or {}).get("frontier_extension")
-    if not fx:
-        return {}
-    return {fx["agent"]["model_mode"]: frozenset(fx["analysis"]["exploratory"])}
+    return {mode: frozenset(agent["exploratory"])
+            for mode, agent in frontier_agents(experiment).items()}
 
 
 def contrasts_for(model_modes: Iterable[str], cells: set[tuple[str, str, str]],
