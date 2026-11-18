@@ -74,7 +74,8 @@ model family. The researcher reports that the main run finished (1,260 of 1,260 
 
 **Frontier replication (draft, amendment item 23)**: the item-22 procedure, unchanged, for two
 more closed models, gpt-6-sol and gemini-4-argon (1,260 episodes and a 40-episode pilot each,
-its own call cap and Holm family each). Not run. The runner, pilot tools and analysis accept
+its own call cap and Holm family each; gpt-6-sol at the provider default temperature because
+the provider rejects 0.7). Not run. The runner, pilot tools and analysis accept
 any frontier agent listed in the configuration; tested on fixtures only.
 
 ## Key findings

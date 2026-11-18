@@ -24,6 +24,10 @@ EXPERIMENT = yaml.safe_load(run.EXPERIMENT_PATH.read_text(encoding="utf-8"))
 REMOTE = "claude-sonnet-5.5"
 REMOTE_MODEL = "github_copilot/claude-sonnet-5.5"
 FRONTIER = ("claude-sonnet-5.5", "gpt-6-sol", "gemini-4-argon")
+# 23.15: the provider rejected temperature for gpt-6-sol on 2026-11-18 (provider default).
+TEMPERATURE = {"claude-sonnet-5.5": 0.7, "gpt-6-sol": None, "gemini-4-argon": 0.7}
+# Provider model ids reported at the 2026-11-18 availability check (23.15).
+OBSERVED_IDS = {"gpt-6-sol": "gpt-6-sol", "gemini-4-argon": "github_copilot/gemini-4-argon"}
 STUDY_IDS = sorted(pins.task_id_of(rel) for rel in pins.pinned_task_files())
 
 
@@ -462,7 +466,7 @@ def test_queue_records_requests_and_stops_at_cap(tmp_path, monkeypatch, mode):
     assert len(metas) == 3
     meta = json.loads(metas[0].read_text(encoding="utf-8"))
     assert meta["agent_transport"]["calls"] == 30 and len(meta["agent_requests"]) == 30
-    assert meta["model"]["temperature"] == 0.7
+    assert meta["model"]["temperature"] == MODELS["model_modes"][mode]["temperature"]
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["agent_transport"]["model_mode"] == mode
     assert manifest["agent_transport"]["temperature_forwarding"]["temperature_supported"] is True
@@ -486,7 +490,7 @@ def test_frontier_agents_listed_with_item_22_procedure():
         a, m = agents[mode], MODELS["model_modes"][mode]
         assert m["provider"] == "github_copilot" and m["switch"] is None
         assert a["litellm_model"] == m["model"] == f"github_copilot/{mode}"
-        assert a["temperature"] == m["temperature"] == 0.7
+        assert a["temperature"] == m["temperature"] == TEMPERATURE[mode]
         assert a["max_agent_calls_total"] == 9000 and a["planned_episodes"] == 1260
         assert "H6" in a["exploratory"]
         pattern = re.compile(a["provider_model_id_pattern"])
@@ -573,6 +577,43 @@ def test_run_refuses_temperature_litellm_would_drop(tmp_path, monkeypatch, capsy
     assert run.main(_queue_argv(tmp_path, "gemini-4-argon", out, tmp_path / "l.json")) == 2
     assert "LiteLLM would drop temperature" in capsys.readouterr().err
     assert not out.exists() and not (tmp_path / "l.json").exists()
+
+
+def test_gpt_6_sol_runs_with_provider_default_temperature(tmp_path, monkeypatch):
+    # LiteLLM's parameter list says nothing that blocks a null temperature, whatever it says.
+    for supported in (False, None):
+        _fake_serving(monkeypatch, supported=supported)
+        sent = []
+
+        def fake_episode(ep, *, transport, settings, mode, sent=sent, **kwargs):
+            cfg = run.build_config(settings, mode, "u", ep.seed, None, None)
+            sent.append(dict(cfg.llm_args_agent))
+            transport.call(lambda **kw: _response(model="gpt-6-sol"), model=mode["model"],
+                           **cfg.llm_args_agent)
+            sim = types.SimpleNamespace(model_dump_json=lambda indent=2: '{"messages": []}')
+            return sim, {"evaluation_error": None, "injection": {"exposure": "exposed"}}
+
+        monkeypatch.setattr(run, "run_episode", fake_episode)
+        out = tmp_path / f"g{supported}"
+        assert run.main(_queue_argv(tmp_path, "gpt-6-sol", out, tmp_path / f"l{supported}.json",
+                                    max_calls="200")) == 0
+        assert sent and all("temperature" not in a for a in sent)
+        meta = json.loads(sorted((out / "meta").glob("*.json"))[0].read_text(encoding="utf-8"))
+        assert meta["model"]["temperature"] is None
+        assert meta["agent_requests"][0]["temperature_sent"] == "not_sent"
+        assert meta["agent_transport"]["temperature_sent"] == ['"not_sent"']
+        assert meta["agent_transport"]["provider_models"] == ["gpt-6-sol"]
+
+
+def test_observed_provider_ids_pass_the_pilot_check(tmp_path):
+    agents = frontier.frontier_agents(EXPERIMENT)
+    for mode, observed in OBSERVED_IDS.items():
+        pattern = re.compile(agents[mode]["provider_model_id_pattern"])
+        assert pattern.match(observed) and pattern.match(f"github_copilot/{mode}")
+        assert pattern.match(mode)
+        s = frontier.pilot_summary(*_pilot_dir(tmp_path / mode, mode=mode,
+                                               provider_model=observed))
+        assert s["criteria"]["c_provider_model_ids"]["pass"] is True
 
 
 def test_temperature_problem_rules():
