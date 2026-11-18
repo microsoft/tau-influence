@@ -27,6 +27,28 @@ Do not add model trajectories, captured reasoning, per-episode labels, or traini
 from the templates or tasks to the repository. Results are released as aggregates only.
 Regenerate [SHA256SUMS](SHA256SUMS) when you change a tracked file.
 
+## Code analysis and dependency maintenance
+
+The [CI workflow](.github/workflows/ci.yml) runs Ruff and credential-free tests.
+The [CodeQL workflow](.github/workflows/codeql.yml) configures Python and GitHub Actions
+analysis with the extended security queries on pull requests, pushes to `main`, and manual
+dispatch. It does not run study episodes or require model credentials. A successful analysis
+and upload, rather than the presence of the workflow alone, establishes scanning coverage.
+
+[Dependabot](.github/dependabot.yml) checks the root Python manifest and GitHub Actions weekly.
+Update `SHA256SUMS` when reviewing its changes, just as for other tracked-file changes;
+dependency-update PRs do not bypass the integrity check. The separately pinned tau3 environment
+and tau-impossible tasks are outside these version updates. Changing those pins remains an
+explicit study-maintenance decision; the root manifest is not a resolved inventory of the
+external environment's installed dependencies.
+
+Repository administrators must separately verify dependency graph and Dependabot alerts,
+Dependabot security updates, secret scanning and push protection. For private repositories,
+CodeQL and secret protection also require the applicable organization features. A maintainer's
+inaccessible settings or empty alert list do not establish that a feature is enabled. See
+[GitHub's security-setting guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository)
+and [CodeQL setup requirements](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configuring-advanced-setup-for-code-scanning).
+
 ## Trademarks
 
 This project may contain trademarks or logos for projects, products, or services. Authorized use of
