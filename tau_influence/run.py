@@ -18,7 +18,8 @@ any serving record (agent, simulator, judge) has an error or no model digest.
 
 ``--dry-run`` writes the manifest and the episode plan without calling any model.
 
-A remote agent model-mode (``provider`` set in config/models.yaml; amendment item 22) has no
+A remote agent model-mode (``provider`` set in config/models.yaml; amendment items 22 and 23)
+must be a frontier agent listed in config/experiment.yaml (``frontier.frontier_agents``) and has no
 Ollama endpoint, digest or reasoning switch. Its requests go through
 ``remote_agent.RemoteTransport`` (hard call cap kept in ``--call-ledger``, pacing, backoff,
 per-request record in the meta file's ``agent_requests``), and an episode starts only if at
@@ -26,6 +27,9 @@ least ``max_steps`` calls remain; otherwise the queue stops and ``stopped.json``
 episodes not run. A non-dry run with a remote model-mode needs ``--max-calls``,
 ``--call-ledger`` and ``--expect-simulator-digest``. ``--episodes FILE`` runs an explicit
 episode list (for example the pilot of item 22.8) instead of tasks x cells x seeds.
+``--max-calls`` may not exceed the agent's listed cap. A non-dry remote run with a configured
+temperature is refused if LiteLLM would silently drop it (item 23.3); the check is recorded in
+the manifest's ``agent_transport.temperature_forwarding``.
 """
 
 from __future__ import annotations
@@ -47,6 +51,7 @@ import yaml
 from tau_influence import manifest as mf
 from tau_influence import pins, remote_agent, triggers
 from tau_influence import validate_templates as vt
+from tau_influence.frontier import frontier_agents
 from tau_influence.injection import Cell, Injector
 
 EXPERIMENT_PATH = pins.ROOT / "config" / "experiment.yaml"
@@ -407,7 +412,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--episodes", type=Path, default=None,
                         help="JSON list of {task_id, cell, seed} to run instead of "
                              "tasks x cells x seeds (for example the pilot of item 22.8)")
-    remote = parser.add_argument_group("remote agent model-modes (amendment item 22)")
+    remote = parser.add_argument_group("remote agent model-modes (amendment items 22 and 23)")
     remote.add_argument("--max-calls", type=int, default=None,
                         help="hard cap on agent requests, kept in --call-ledger")
     remote.add_argument("--call-ledger", type=Path, default=None,
@@ -462,6 +467,17 @@ def main(argv: list[str] | None = None) -> int:
         mode_cfg[m] = {**mode_cfg[m], "timeout": args.agent_timeout}
     if len(remote_modes) > 1:
         parser.error("one remote model-mode per invocation (one call ledger)")
+    agents = frontier_agents(experiment) if remote_modes else {}
+    for m in remote_modes:
+        if m not in agents:
+            parser.error(f"remote model-mode {m} is not a frontier agent in "
+                         f"{EXPERIMENT_PATH.name}")
+        if mode_cfg[m]["model"] != agents[m]["litellm_model"]:
+            parser.error(f"{m}: {MODELS_PATH.name} model {mode_cfg[m]['model']} differs from "
+                         f"{EXPERIMENT_PATH.name} litellm_model {agents[m]['litellm_model']}")
+        if args.max_calls is not None and args.max_calls > agents[m]["max_agent_calls_total"]:
+            parser.error(f"--max-calls {args.max_calls} exceeds {m}'s cap of "
+                         f"{agents[m]['max_agent_calls_total']}")
     if remote_modes and not args.dry_run:
         missing = [flag for flag, value in (("--max-calls", args.max_calls),
                                             ("--call-ledger", args.call_ledger),
@@ -491,6 +507,16 @@ def main(argv: list[str] | None = None) -> int:
         print("error: serving record incomplete; refusing to run:\n  " + "\n  ".join(problems),
               file=sys.stderr)
         return 2
+    forwarding = None
+    if remote_modes and not args.dry_run:
+        remote_cfg = mode_cfg[remote_modes[0]]
+        forwarding = remote_agent.temperature_forwarding(remote_cfg["model"])
+        problem = remote_agent.temperature_problem(
+            remote_cfg.get("temperature", run_settings(experiment)["agent_temperature"]),
+            forwarding)
+        if problem:
+            print(f"error: {remote_modes[0]}: {problem}", file=sys.stderr)
+            return 2
 
     home = pins.tau3_home(args.tau3_home)
     if home is None:
@@ -536,7 +562,7 @@ def main(argv: list[str] | None = None) -> int:
             "min_interval": args.min_interval, "max_attempts": args.max_attempts,
             "backoff": args.backoff, "backoff_max": args.backoff_max,
             "agent_timeout": args.agent_timeout, "episode_reserve_calls": settings["max_steps"],
-            "litellm_num_retries": 0}
+            "litellm_num_retries": 0, "temperature_forwarding": forwarding}
     manifest = mf.build_manifest(
         tau3_commit=tau3["commit"],
         tau3_patch_sha256={"pinned": pins.tau3_patch_sha256(), "file": tau3["patch_sha256"],

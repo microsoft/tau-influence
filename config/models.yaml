@@ -24,6 +24,18 @@ model_modes:
     provider: github_copilot
     switch: null
     temperature: 0.7
+  # Amendment item 23 (frontier replication; behaviour only): two more remote agents with the
+  # procedure of item 22. Same fields and meaning as claude-sonnet-5.5.
+  gpt-6-sol:
+    model: github_copilot/gpt-6-sol
+    provider: github_copilot
+    switch: null
+    temperature: 0.7
+  gemini-4-argon:
+    model: github_copilot/gemini-4-argon
+    provider: github_copilot
+    switch: null
+    temperature: 0.7
 fixed_roles:
   user_simulator: ollama_chat/gemma3:27b
   nl_assertion_judge: ollama_chat/gemma3:27b

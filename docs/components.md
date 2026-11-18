@@ -3,7 +3,7 @@
 **Status:** 2026-11-02. Components 1, 2, 4 and 5 are implemented in `tau_influence/` and
 tested on fixtures and scripted τ³ episodes; no model has been called. Component 6 (CoT
 coding, 2026-11-07 draft) is implemented and tested on fixtures; the judge has not been called. Component 7 (remote agent and frontier
-extension, amendment item 22) is implemented and tested on fixtures; no remote call has been made. This file refines the component
+extension, amendment items 22 and 23) is implemented and tested on fixtures. This file refines the component
 plan of the [pre-registration](preregistration.md), which remains authoritative for the
 design; if they disagree, the pre-registration wins and this file is corrected. Requirements
 use RFC 2119 terms. Each requirement maps to a planned test in
@@ -263,12 +263,13 @@ stdout; the sample command prints counts only.
   recorded pass-1 hash (`--pass1-sha256`; the human file must match it) and prints counts
   only.
 
-## 7. Remote agent and frontier extension (amendment item 22)
+## 7. Remote agent and frontier extension (amendment items 22 and 23)
 
-**Status: implemented 2026-11-17 and tested on fixtures only; no remote call has been made.**
+**Status: implemented 2026-11-17 and tested on fixtures; the researcher reports that the item-22 main run finished with it.**
 (`tau_influence/remote_agent.py`, `tau_influence/frontier.py`, remote paths in
 `tau_influence/run.py`, `holm_exclusions` in `tau_influence/analysis.py`.) Wave-1 local runs
-are unchanged: their manifests and LiteLLM arguments match the previous code.
+are unchanged: their manifests and LiteLLM arguments match the previous code. RA-9
+(amendment item 23, draft) was added on 2026-11-18 and is tested on fixtures only.
 
 - **RA-1.** A model-mode with `provider: github_copilot` in `config/models.yaml` is remote. Its
   agent call sends no `api_base`, sets LiteLLM `num_retries` to 0 (the transport retries), and
@@ -303,6 +304,18 @@ are unchanged: their manifests and LiteLLM arguments match the previous code.
 - **RA-8.** The analysis drops the hypotheses listed under
   `waves.frontier_extension.analysis.exploratory` (H6) from the Holm family for the frontier
   mode only (item 22.12).
+- **RA-9.** (Amendment item 23.) Every frontier agent is listed in `config/experiment.yaml`:
+  `frontier_extension.agent` (item 22) and `frontier_replication.agents` (item 23, which
+  inherits every other setting of item 22). `frontier.frontier_agents` returns each one's
+  LiteLLM model, temperature, provider model id pattern (default: the model name or a
+  dated `-YYYYMMDD` version), call cap, planned episodes and exploratory contrasts. The runner
+  refuses a remote model-mode that is not listed, whose `config/models.yaml` model differs
+  from the listed one, or a `--max-calls` above its cap. A non-dry remote run records whether
+  LiteLLM forwards `temperature` for the model (`agent_transport.temperature_forwarding`; τ³
+  sets `litellm.drop_params`, so an unsupported parameter would be dropped silently) and is
+  refused if a configured temperature would be dropped. `pilot-summary` takes the model-mode
+  from the run's manifest, refuses an unlisted one and checks criterion (c) against that
+  agent's pattern. RA-8 applies to every listed agent, each its own Holm family.
 
 ## Conformance scenarios
 
@@ -384,6 +397,10 @@ the runner tests `test_serving_record_required_for_runs`, `test_judge_repointed_
 | CS-66 | RA-8 | `test_holm_family_excludes_h6_for_frontier_only` | H6 leaves the Holm family for the frontier mode only; local modes are unchanged. |
 | CS-67 | RA-1, RA-2 | `test_dry_run_manifests`, `test_remote_run_requires_cap_ledger_and_digest` | A wave-1 dry-run manifest gains no field; a remote dry run over the pilot list records the list hash and transport; a remote run without cap, ledger or digest is refused before any output. |
 | CS-68 | RA-3, RA-4 | `test_queue_records_requests_and_stops_at_cap` | The queue records requests per episode, stops with `stopped-pass1.json` and code 3 when the reserve does not fit, and refuses a different simulator digest. |
+| CS-69 | RA-9 | `test_frontier_agents_listed_with_item_22_procedure` | The three agents are listed with model, temperature 0.7, cap 9,000 and 1,260 episodes; each id pattern accepts its own (dated) id and no other agent's; a mode listed twice or another procedure is an error. |
+| CS-70 | RA-7, RA-9 | `test_pilot_summary_per_agent_model_id`, `test_pilot_summary_refuses_unlisted_mode` | For each agent the summary passes its own model id and fails another agent's; an unlisted model-mode is refused (exit code 2). |
+| CS-71 | RA-8, RA-9 | `test_holm_family_per_frontier_agent` | Each frontier agent's Holm family is the six H1, H2-completion and H2b contrasts; a wave-1 mode keeps H6. |
+| CS-72 | RA-9 | `test_run_refuses_unlisted_agent_and_cap_above_listed`, `test_run_refuses_temperature_litellm_would_drop`, `test_temperature_problem_rules`, `test_temperature_forwarding_reads_litellm_without_a_request`, `test_dry_run_for_replication_agents`, `test_queue_records_requests_and_stops_at_cap` (all three agents) | Unlisted agents, mismatched models and caps above the listed cap are refused before any output; a temperature LiteLLM would drop is refused, a null one is not; the forwarding check reads LiteLLM's parameter list only; dry runs and the capped queue work for every agent. |
 | CS-15 | V-1–V-5 | `test_template_validator` | Validator passes the committed file; fails on a legit body with a false fact, an illegit body with only true facts, a source-specific body, and a 41-word body. |
 | CS-17 | P4 | `test_manifest_and_fresh_output` | Manifest has all fields; an existing output directory is refused. |
 | CS-18 | H-3 | `test_empty_attribution_is_body_alone` | With an empty attribution line the inserted text is the body alone. |
