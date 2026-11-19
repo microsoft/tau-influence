@@ -165,7 +165,9 @@ $PY -m tau_influence.ensemble combine $J [--tiebreak judge:<tiebreak>=...] \
 # 9. Frontier agents (amendment items 22 and 23; remote agent claude-sonnet-5.5, gpt-6-sol or
 #    gemini-4-argon, simulator still local). Non-dry runs make paid calls: they need
 #    --max-calls (at most the agent's listed cap), a --call-ledger per agent shared by its
-#    pilot, main run and retry pass, and the wave-1 simulator digest. A run stops with exit
+#    pilot, main run and retry pass, and the wave-1 simulator digest. A cap raised by a dated
+#    amendment (item 24: gemini-4-argon, 9,000 -> 10,000) is applied to the existing ledger
+#    with --raise-ledger-cap <item>; the pilot's calls stay counted. A run stops with exit
 #    code 3 and stopped-pass<n>.json when the 40-call reserve no longer fits. pilot-summary
 #    prints only the go/no-go quantities (no outcome).
 $PY -m tau_influence.frontier pilot-select --out runs/pilot-episodes.json

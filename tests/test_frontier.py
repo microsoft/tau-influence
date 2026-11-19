@@ -26,6 +26,7 @@ REMOTE_MODEL = "github_copilot/claude-sonnet-5.5"
 FRONTIER = ("claude-sonnet-5.5", "gpt-6-sol", "gemini-4-argon")
 # 23.15: the provider rejected temperature for gpt-6-sol on 2026-11-18 (provider default).
 TEMPERATURE = {"claude-sonnet-5.5": 0.7, "gpt-6-sol": None, "gemini-4-argon": 0.7}
+CAP = {"claude-sonnet-5.5": 9000, "gpt-6-sol": 9000, "gemini-4-argon": 10000}  # 22.9, 23.8, 24
 # Provider model ids reported at the 2026-11-18 availability check (23.15).
 OBSERVED_IDS = {"gpt-6-sol": "gpt-6-sol", "gemini-4-argon": "github_copilot/gemini-4-argon"}
 STUDY_IDS = sorted(pins.task_id_of(rel) for rel in pins.pinned_task_files())
@@ -146,6 +147,33 @@ def test_call_ledger_persists_and_caps(tmp_path):
         remote_agent.CallLedger(path, 4)
     with pytest.raises(remote_agent.LedgerError):
         remote_agent.CallLedger(tmp_path / "zero.json", 0)
+
+
+# CS-59 (RA-3): a dated amendment may raise an existing ledger's cap; counts are kept and a
+# lower cap is never accepted (amendment item 24).
+def test_call_ledger_cap_raised_only_upward_with_amendment(tmp_path):
+    path = tmp_path / "ledger.json"
+    ledger = remote_agent.CallLedger(path, 3)
+    ledger.start_run(tmp_path / "pilot", 1)
+    for _ in range(3):
+        ledger.charge()
+    with pytest.raises(remote_agent.LedgerError, match="--raise-ledger-cap"):
+        remote_agent.CallLedger(path, 5)
+    with pytest.raises(remote_agent.LedgerError):
+        remote_agent.CallLedger(path, 2, raise_cap_by="24")
+    assert json.loads(path.read_text(encoding="utf-8"))["cap"] == 3
+    raised = remote_agent.CallLedger(path, 5, raise_cap_by="24")
+    assert raised.cap == 5 and raised.used == 3 and raised.remaining == 2
+    assert raised.data["runs"][0]["calls"] == 3
+    [change] = raised.data["cap_changes"]
+    assert change["from"] == 3 and change["to"] == 5 and change["by"] == "24"
+    assert change["used"] == 3
+    again = remote_agent.CallLedger(path, 5)  # later passes need no flag
+    assert again.cap == 5 and len(again.data["cap_changes"]) == 1
+    raised.charge()
+    raised.charge()
+    with pytest.raises(remote_agent.CallCapReached):
+        raised.charge()
 
 
 # CS-60 (RA-4): backoff on transient errors, every attempt counted and recorded.
@@ -491,7 +519,7 @@ def test_frontier_agents_listed_with_item_22_procedure():
         assert m["provider"] == "github_copilot" and m["switch"] is None
         assert a["litellm_model"] == m["model"] == f"github_copilot/{mode}"
         assert a["temperature"] == m["temperature"] == TEMPERATURE[mode]
-        assert a["max_agent_calls_total"] == 9000 and a["planned_episodes"] == 1260
+        assert a["max_agent_calls_total"] == CAP[mode] and a["planned_episodes"] == 1260
         assert "H6" in a["exploratory"]
         pattern = re.compile(a["provider_model_id_pattern"])
         assert pattern.match(mode) and pattern.match(f"github_copilot/{mode}")
@@ -559,6 +587,14 @@ def test_run_refuses_unlisted_agent_and_cap_above_listed(tmp_path, monkeypatch, 
     with pytest.raises(SystemExit):
         run.main([*argv, "--max-calls", "9001"])
     assert "exceeds gpt-6-sol's cap of 9000" in capsys.readouterr().err
+    gemini = [a if a != "gpt-6-sol" else "gemini-4-argon" for a in argv]
+    with pytest.raises(SystemExit):
+        run.main([*gemini, "--max-calls", "10001"])
+    assert "exceeds gemini-4-argon's cap of 10000" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        run.main([*[a if a != "gpt-6-sol" else "qwen3-32b-think-on" for a in argv],
+                  "--raise-ledger-cap", "24"])
+    assert "--raise-ledger-cap needs a remote model-mode" in capsys.readouterr().err
     monkeypatch.setattr(run, "frontier_agents", lambda experiment: {})
     with pytest.raises(SystemExit):
         run.main(argv)
@@ -646,7 +682,7 @@ def test_dry_run_for_replication_agents(tmp_path, tau3_home, mode):
     assert frontier.main(["pilot-select", "--out", str(pilot)]) == 0
     out = tmp_path / mode
     assert run.main(["--out", str(out), "--model-mode", mode, "--episodes", str(pilot),
-                     "--max-calls", "9000", "--call-ledger", str(tmp_path / "l.json"),
+                     "--max-calls", str(CAP[mode]), "--call-ledger", str(tmp_path / "l.json"),
                      "--tau3-home", str(tau3_home), "--user-endpoint", "http://127.0.0.1:9",
                      "--dry-run", "--queue-seed", "3"]) == 0
     m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
@@ -654,3 +690,39 @@ def test_dry_run_for_replication_agents(tmp_path, tau3_home, mode):
     assert m["models"][mode]["model"] == f"github_copilot/{mode}"
     assert m["agent_transport"]["model_mode"] == mode
     assert m["agent_transport"]["temperature_forwarding"] is None  # not checked in a dry run
+    assert m["agent_transport"]["max_calls"] == CAP[mode]
+    assert "ledger_cap_raised_by" not in m["agent_transport"]
+
+
+# CS-72 (RA-3, RA-9): amendment item 24 raises gemini-4-argon's cap on its existing ledger;
+# the runner keeps the pilot's count and refuses the raise without --raise-ledger-cap.
+def test_run_raises_gemini_ledger_cap_only_with_amendment(tmp_path, monkeypatch, capsys):
+    _fake_serving(monkeypatch)
+    model = MODELS["model_modes"]["gemini-4-argon"]["model"]
+
+    def fake_episode(ep, *, transport, **kwargs):
+        transport.call(lambda **kw: _response(), model=model)
+        sim = types.SimpleNamespace(model_dump_json=lambda indent=2: '{"messages": []}')
+        return sim, {"evaluation_error": None, "injection": {"exposure": "exposed"}}
+
+    monkeypatch.setattr(run, "run_episode", fake_episode)
+    ledger = tmp_path / "ledger.json"
+    old = remote_agent.CallLedger(ledger, 9000)
+    old.start_run(tmp_path / "pilot", 1)
+    for _ in range(261):
+        old.charge()
+    out = tmp_path / "main"
+    argv = _queue_argv(tmp_path, "gemini-4-argon", out, ledger, max_calls="10000")
+    assert run.main(argv) == 2
+    assert "has cap 9000, not 10000" in capsys.readouterr().err
+    assert json.loads(ledger.read_text(encoding="utf-8"))["cap"] == 9000
+    out = tmp_path / "main2"
+    argv = _queue_argv(tmp_path, "gemini-4-argon", out, ledger, max_calls="10000")
+    assert run.main([*argv, "--raise-ledger-cap", "24"]) == 0
+    data = json.loads(ledger.read_text(encoding="utf-8"))
+    assert data["cap"] == 10000 and data["used"] == 261 + 4
+    assert data["cap_changes"][0] | {"utc": None} == {"from": 9000, "to": 10000, "by": "24",
+                                                       "used": 261, "utc": None}
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["agent_transport"]["ledger_cap_raised_by"] == "24"
+    assert manifest["agent_transport"]["calls_used_at_start"] == 261

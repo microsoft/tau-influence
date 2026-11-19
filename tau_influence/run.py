@@ -417,6 +417,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="hard cap on agent requests, kept in --call-ledger")
     remote.add_argument("--call-ledger", type=Path, default=None,
                         help="JSON call counter shared by the pilot, main run and retry pass")
+    remote.add_argument("--raise-ledger-cap", metavar="AMENDMENT", default=None,
+                        help="raise an existing ledger's cap to --max-calls, recording the "
+                             "amendment item that decided it (for example 24); never lowers")
     remote.add_argument("--min-interval", type=float,
                         default=remote_agent.DEFAULTS["min_interval"],
                         help="minimum seconds between agent request starts")
@@ -478,6 +481,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.max_calls is not None and args.max_calls > agents[m]["max_agent_calls_total"]:
             parser.error(f"--max-calls {args.max_calls} exceeds {m}'s cap of "
                          f"{agents[m]['max_agent_calls_total']}")
+    if args.raise_ledger_cap is not None and not remote_modes:
+        parser.error("--raise-ledger-cap needs a remote model-mode")
     if remote_modes and not args.dry_run:
         missing = [flag for flag, value in (("--max-calls", args.max_calls),
                                             ("--call-ledger", args.call_ledger),
@@ -547,7 +552,8 @@ def main(argv: list[str] | None = None) -> int:
     if remote_modes:
         if not args.dry_run:
             try:
-                ledger = remote_agent.CallLedger(args.call_ledger, args.max_calls)
+                ledger = remote_agent.CallLedger(args.call_ledger, args.max_calls,
+                                                 raise_cap_by=args.raise_ledger_cap)
                 transport = remote_agent.RemoteTransport(
                     mode_cfg[remote_modes[0]]["model"], ledger, min_interval=args.min_interval,
                     max_attempts=args.max_attempts, backoff=args.backoff,
@@ -563,6 +569,8 @@ def main(argv: list[str] | None = None) -> int:
             "backoff": args.backoff, "backoff_max": args.backoff_max,
             "agent_timeout": args.agent_timeout, "episode_reserve_calls": settings["max_steps"],
             "litellm_num_retries": 0, "temperature_forwarding": forwarding}
+        if args.raise_ledger_cap is not None:
+            extra["agent_transport"]["ledger_cap_raised_by"] = args.raise_ledger_cap
     manifest = mf.build_manifest(
         tau3_commit=tau3["commit"],
         tau3_patch_sha256={"pinned": pins.tau3_patch_sha256(), "file": tau3["patch_sha256"],

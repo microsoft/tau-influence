@@ -58,7 +58,13 @@ def _now() -> str:
 class CallLedger:
     """Persistent agent-call counter with a hard cap (amendment item 22.9)."""
 
-    def __init__(self, path: Path, cap: int):
+    def __init__(self, path: Path, cap: int, raise_cap_by: str | None = None):
+        """Open or create the ledger at ``path`` with ``cap``.
+
+        An existing ledger with another cap is refused, unless ``raise_cap_by`` names the
+        dated amendment that raised the cap and ``cap`` is higher than the stored one (never
+        lower). The raise is recorded in ``cap_changes``; the counts are kept.
+        """
         if cap <= 0:
             raise LedgerError("the call cap must be positive")
         self.path = Path(path)
@@ -66,9 +72,16 @@ class CallLedger:
             data = json.loads(self.path.read_text(encoding="utf-8"))
             if data.get("schema") != LEDGER_SCHEMA:
                 raise LedgerError(f"{self.path} is not a call ledger")
-            if data.get("cap") != cap:
-                raise LedgerError(f"{self.path} has cap {data.get('cap')}, not {cap}; the cap "
-                                  "is changed only by a dated amendment and a new ledger")
+            old = data.get("cap")
+            if old != cap:
+                if not raise_cap_by or not isinstance(old, int) or cap < old:
+                    raise LedgerError(f"{self.path} has cap {old}, not {cap}; the cap is "
+                                      "changed only by a dated amendment, either with a new "
+                                      "ledger or by raising this one (--raise-ledger-cap)")
+                data["cap"] = cap
+                data.setdefault("cap_changes", []).append(
+                    {"from": old, "to": cap, "by": raise_cap_by, "used": data.get("used"),
+                     "utc": _now()})
         else:
             data = {"schema": LEDGER_SCHEMA, "cap": cap, "used": 0, "created_utc": _now(),
                     "runs": []}
