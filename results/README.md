@@ -1,7 +1,8 @@
 # Results
 
 **No results manifest is published here yet.** The [dated amendments](../docs/preregistration.md#9-amendments-log)
-record completed runs, analyses and coding procedures. `results-manifest-v1.json` will
+record completed runs, analyses and coding procedures; the behavioural results of the paper
+draft are summarized under Key findings in the [top-level README](../README.md#key-findings). `results-manifest-v1.json` will
 hold the aggregate results of the study and will be added together with the paper. No
 trajectories, captured reasoning or per-episode labels are released; the manifest contains
 aggregates only.
