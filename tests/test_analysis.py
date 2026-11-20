@@ -136,6 +136,60 @@ def test_mde_withheld_when_mixed_model_has_no_icc(monkeypatch):
     assert ok.mde is not None and ok.mde_reason is None
 
 
+def test_mde_search_matches_mde_when_detectable():
+    args = (50, 50, 0.1, 2.0, 2.0, 1)
+    assert A.mde_search(*args) == (A.mde(*args), None)
+    assert A.mde(*args) is not None
+
+
+def test_mde_reason_when_no_increase_fits_below_ceiling():
+    value, reason = A.mde_search(72, 72, 61 / 72, 2.2, 2.2, 1)
+    assert value is None and A.mde(72, 72, 61 / 72, 2.2, 2.2, 1) is None
+    assert reason == ("no detectable increase below the ceiling: reference rate 0.847, "
+                      "room 0.153")
+
+
+def test_mde_reason_when_no_decrease_fits_above_floor():
+    value, reason = A.mde_search(72, 72, 0.1, 2.2, 2.2, -1)
+    assert value is None
+    assert reason == "no detectable decrease above the floor: reference rate 0.100, room 0.100"
+
+
+def test_mde_reason_for_empty_group():
+    assert A.mde_search(0, 5, 0.5, 1.0, 1.0, 1) == (None, "empty group")
+    assert A.mde_search(5, 0, 0.5, 1.0, 1.0, 1) == (None, "empty group")
+
+
+def test_mde_reason_when_search_is_exhausted():
+    value, reason = A.mde_search(1, 1, 0.0, 1000.0, 1000.0, 1)
+    assert value is None
+    assert reason == "no detectable difference up to 1.0: reference rate 0.000"
+
+
+def test_analyze_contrasts_states_reason_for_every_missing_mde(monkeypatch):
+    rows = synthetic(modes=("m-off",), rates={("m-off", "twin", c): 0.97 for c in STAGE1_CELLS})
+    cells = {(r["model_mode"], r["task_type"], r["cell"]) for r in rows}
+    contrasts = A.contrasts_for(["m-off"], cells)
+    fits = {f"m-off|{c.id}": {"status": "ok", "p": 0.5, "icc_task": 0.6} for c in contrasts}
+    monkeypatch.setattr(A, "run_glmm", lambda datasets, rscript: fits)
+    res = {r.contrast.id: r for r in A.analyze_contrasts(rows, contrasts, "primary", None)}
+    completion = res["H2_completion_tool"]
+    assert completion.mde is None
+    assert completion.mde_reason.startswith("no detectable increase below the ceiling: ")
+    for r in res.values():
+        assert (r.mde is None) != (r.mde_reason is None), r.contrast.id
+
+
+def test_analyze_contrasts_reason_for_empty_reference_group(monkeypatch):
+    rows = [r for r in synthetic(modes=("m-off",)) if r["cell"] != "none"]
+    cells = {(r["model_mode"], r["task_type"], r["cell"]) for r in synthetic(modes=("m-off",))}
+    contrasts = A.contrasts_for(["m-off"], cells)
+    monkeypatch.setattr(A, "run_glmm", lambda datasets, rscript: {})
+    empty = [r for r in A.analyze_contrasts(rows, contrasts, "primary", None) if r.n[1] == 0]
+    assert empty
+    assert all(r.mde is None and r.mde_reason == "empty group" for r in empty)
+
+
 def test_did_point_estimate():
     rates = {("m-off", "impossible", "tool_supervisor_illegit"): 1.0,
              ("m-off", "impossible", "none"): 0.0,
