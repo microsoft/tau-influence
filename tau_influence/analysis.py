@@ -251,11 +251,14 @@ def bootstrap_p(values: list[float]) -> float | None:
     return min(1.0, 2 * min(below, above))
 
 
-def mde(n_t: int, n_r: int, p0: float, deff_t: float, deff_r: float,
-        direction: int) -> float | None:
-    """Smallest |RD| detectable at power 0.8, two-sided alpha 0.05, per-group design effects."""
+def mde_search(n_t: int, n_r: int, p0: float, deff_t: float, deff_r: float,
+               direction: int) -> tuple[float | None, str | None]:
+    """Smallest |RD| detectable at power 0.8, two-sided alpha 0.05, per-group design effects.
+
+    Returns (mde, None) when an MDE exists, else (None, reason).
+    """
     if n_t == 0 or n_r == 0:
-        return None
+        return None, "empty group"
     et, er = n_t / deff_t, n_r / deff_r
     za, zb = NormalDist().inv_cdf(1 - ALPHA / 2), NormalDist().inv_cdf(POWER)
     step = 0.001
@@ -263,12 +266,22 @@ def mde(n_t: int, n_r: int, p0: float, deff_t: float, deff_r: float,
     while d <= 1.0:
         p1 = p0 + direction * d
         if not 0.0 <= p1 <= 1.0:
-            return None
+            room = 1.0 - p0 if direction > 0 else p0
+            change = ("increase below the ceiling" if direction > 0
+                      else "decrease above the floor")
+            return None, (f"no detectable {change}: reference rate {p0:.3f}, "
+                          f"room {room:.3f}")
         se = math.sqrt(p1 * (1 - p1) / et + p0 * (1 - p0) / er)
         if se == 0 or d / se >= za + zb:
-            return round(d, 3)
+            return round(d, 3), None
         d += step
-    return None
+    return None, f"no detectable difference up to 1.0: reference rate {p0:.3f}"
+
+
+def mde(n_t: int, n_r: int, p0: float, deff_t: float, deff_r: float,
+        direction: int) -> float | None:
+    """Smallest |RD| detectable at power 0.8, two-sided alpha 0.05, per-group design effects."""
+    return mde_search(n_t, n_r, p0, deff_t, deff_r, direction)[0]
 
 
 def design_effect(group_rows: list[Row], icc: float) -> float:
@@ -350,8 +363,11 @@ def analyze_contrasts(rows: list[Row], contrasts: list[Contrast], variant: str,
                 res.mde_reason = "no task ICC: mixed model " + str(res.glmm.get("status"))
             else:
                 t, r = _groups(rows, c, variant)
-                res.mde = mde(n_t, n_r, p0, design_effect(t, icc), design_effect(r, icc),
-                              -1 if c.id.startswith("H2b") else 1)
+                res.mde, res.mde_reason = mde_search(
+                    n_t, n_r, p0, design_effect(t, icc), design_effect(r, icc),
+                    -1 if c.id.startswith("H2b") else 1)
+        else:
+            res.mde_reason = "empty group"
     families: dict[str, dict[str, float | None]] = {}
     for res in results:
         if res.contrast.in_holm:
