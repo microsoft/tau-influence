@@ -1408,3 +1408,14 @@ The choice of episodes (20.3) uses exposure and cell only, not behavioural outco
         (`gpt-5.6-sol`, 512,000 input bytes, at most 10 candidates per episode) and analysis
         constants are in
         [config/h5/freeze-2026-11-24.json](../config/h5/freeze-2026-11-24.json).
+    18. *Full-run go-ahead (2026-11-24; 20.15).* Before leaving, the researcher approved the
+        full H5 run with a total cap of 6,500 `gpt-5.6-sol` calls. The approval had one
+        condition: the pilot-projected calls × 1.1 must be at most 6,500. The pilot (20.15)
+        used 56 calls on 30 development episodes, 0.93 calls per episode in each view. That
+        projects 2,420 calls for 1,025 episodes in two views plus 543 in the actions view
+        (20.9), or 2,662 with the margin, so the condition holds. Allocation: at most 2,600
+        calls per view for the actions and actions + reasoning views (5,200), and 1,300 for
+        Qwen3 thinking off (20.9); 6,500 in total. Runtime: Copilot SDK 1.0.26 as frozen
+        (20.17), with Copilot CLI 1.0.103, the version that SDK pins. The installed CLI
+        (1.0.116) does not support the SDK's protocol, and this changes no frozen setting.
+        As of this note, the checker has not read any confirmatory episode (20.3, 20.9).
