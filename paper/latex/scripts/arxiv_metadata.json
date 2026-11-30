@@ -1,0 +1,1183 @@
+{
+ "andriushchenko2024agentharm": {
+  "arxiv": "2410.09024",
+  "authors": [
+   "Andriushchenko, Maksym",
+   "Souly, Alexandra",
+   "Dziemian, Mateusz",
+   "Duenas, Derek",
+   "Lin, Maxwell",
+   "Wang, Justin",
+   "Hendrycks, Dan",
+   "Zou, Andy",
+   "Kolter, Zico",
+   "Fredrikson, Matt",
+   "Winsor, Eric",
+   "Wynne, Jerome",
+   "Gal, Yarin",
+   "Davies, Xander"
+  ],
+  "comments": "Accepted at ICLR 2025",
+  "date": "2024/10/11",
+  "jref": "",
+  "title": "AgentHarm: A Benchmark for Measuring Harmfulness of LLM Agents"
+ },
+ "arcuschin2025wild": {
+  "arxiv": "2503.08679",
+  "authors": [
+   "Arcuschin, Iván",
+   "Janiak, Jett",
+   "Krzyzanowski, Robert",
+   "Rajamanoharan, Senthooran",
+   "Nanda, Neel",
+   "Conmy, Arthur"
+  ],
+  "comments": "Published at the 43rd International Conference on Machine Learning (ICML 2026)",
+  "date": "2025/03/11",
+  "jref": "",
+  "title": "Chain-of-Thought Reasoning In The Wild Is Not Always Faithful"
+ },
+ "baker2025monitoring": {
+  "arxiv": "2503.11926",
+  "authors": [
+   "Baker, Bowen",
+   "Huizinga, Joost",
+   "Gao, Leo",
+   "Dou, Zehao",
+   "Guan, Melody Y.",
+   "Madry, Aleksander",
+   "Zaremba, Wojciech",
+   "Pachocki, Jakub",
+   "Farhi, David"
+  ],
+  "comments": "",
+  "date": "2025/03/14",
+  "jref": "",
+  "title": "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation"
+ },
+ "barres2025tau2": {
+  "arxiv": "2506.07982",
+  "authors": [
+   "Barres, Victor",
+   "Dong, Honghua",
+   "Ray, Soham",
+   "Si, Xujie",
+   "Narasimhan, Karthik"
+  ],
+  "comments": "",
+  "date": "2025/06/09",
+  "jref": "",
+  "title": "$\\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment"
+ },
+ "beurerkellner2025designpatterns": {
+  "arxiv": "2506.08837",
+  "authors": [
+   "Beurer-Kellner, Luca",
+   "Buesser, Beat",
+   "Creţu, Ana-Maria",
+   "Debenedetti, Edoardo",
+   "Dobos, Daniel",
+   "Fabian, Daniel",
+   "Fischer, Marc",
+   "Froelicher, David",
+   "Grosse, Kathrin",
+   "Naeff, Daniel",
+   "Ozoani, Ezinwanne",
+   "Paverd, Andrew",
+   "Tramèr, Florian",
+   "Volhejn, Václav"
+  ],
+  "comments": "",
+  "date": "2025/06/10",
+  "jref": "",
+  "title": "Design Patterns for Securing LLM Agents against Prompt Injections"
+ },
+ "boisvert2025doomarena": {
+  "arxiv": "2504.14064",
+  "authors": [
+   "Boisvert, Leo",
+   "Bansal, Mihir",
+   "Evuru, Chandra Kiran Reddy",
+   "Huang, Gabriel",
+   "Puri, Abhay",
+   "Bose, Avinandan",
+   "Fazel, Maryam",
+   "Cappart, Quentin",
+   "Stanley, Jason",
+   "Lacoste, Alexandre",
+   "Drouin, Alexandre",
+   "Dvijotham, Krishnamurthy"
+  ],
+  "comments": "",
+  "date": "2025/04/18",
+  "jref": "",
+  "title": "DoomArena: A framework for Testing AI Agents Against Evolving Security Threats"
+ },
+ "chen2024secalign": {
+  "arxiv": "2410.05451",
+  "authors": [
+   "Chen, Sizhe",
+   "Zharmagambetov, Arman",
+   "Mahloujifar, Saeed",
+   "Chaudhuri, Kamalika",
+   "Wagner, David",
+   "Guo, Chuan"
+  ],
+  "comments": "ACM CCS 2025. Key words: prompt injection defense, LLM security, LLM-integrated applications",
+  "date": "2024/10/07",
+  "jref": "",
+  "title": "SecAlign: Defending Against Prompt Injection with Preference Optimization"
+ },
+ "chen2024struq": {
+  "arxiv": "2402.06363",
+  "authors": [
+   "Chen, Sizhe",
+   "Piet, Julien",
+   "Sitawarin, Chawin",
+   "Wagner, David"
+  ],
+  "comments": "To appear at USENIX Security Symposium 2025. Key words: prompt injection defense, LLM security, LLM-integrated applications",
+  "date": "2024/02/09",
+  "jref": "",
+  "title": "StruQ: Defending Against Prompt Injection with Structured Queries"
+ },
+ "chen2025reasoningdontsay": {
+  "arxiv": "2505.05410",
+  "authors": [
+   "Chen, Yanda",
+   "Benton, Joe",
+   "Radhakrishnan, Ansh",
+   "Uesato, Jonathan",
+   "Denison, Carson",
+   "Schulman, John",
+   "Somani, Arushi",
+   "Hase, Peter",
+   "Wagner, Misha",
+   "Roger, Fabien",
+   "Mikulik, Vlad",
+   "Bowman, Samuel R.",
+   "Leike, Jan",
+   "Kaplan, Jared",
+   "Perez, Ethan"
+  ],
+  "comments": "",
+  "date": "2025/05/08",
+  "jref": "",
+  "title": "Reasoning Models Don't Always Say What They Think"
+ },
+ "cheng2025elephant": {
+  "arxiv": "2505.13995",
+  "authors": [
+   "Cheng, Myra",
+   "Yu, Sunny",
+   "Lee, Cinoo",
+   "Khadpe, Pranav",
+   "Ibrahim, Lujain",
+   "Jurafsky, Dan"
+  ],
+  "comments": "",
+  "date": "2025/05/20",
+  "jref": "",
+  "title": "ELEPHANT: Measuring and understanding social sycophancy in LLMs"
+ },
+ "cho2025herd": {
+  "arxiv": "2505.21588",
+  "authors": [
+   "Cho, Young-Min",
+   "Guntuku, Sharath Chandra",
+   "Ungar, Lyle"
+  ],
+  "comments": "Preprint",
+  "date": "2025/05/27",
+  "jref": "",
+  "title": "Herd Behavior: Investigating Peer Influence in LLM-based Multi-Agent Systems"
+ },
+ "cuadron2025saber": {
+  "arxiv": "2512.07850",
+  "authors": [
+   "Cuadron, Alejandro",
+   "Yu, Pengfei",
+   "Liu, Yang",
+   "Gupta, Arpit"
+  ],
+  "comments": "submitted to ICLR2026",
+  "date": "2025/11/26",
+  "jref": "",
+  "title": "SABER: Small Actions, Big Errors -- Safeguarding Mutating Steps in LLM Agents"
+ },
+ "cui2024orbench": {
+  "arxiv": "2405.20947",
+  "authors": [
+   "Cui, Justin",
+   "Chiang, Wei-Lin",
+   "Stoica, Ion",
+   "Hsieh, Cho-Jui"
+  ],
+  "comments": "Accepted to ICML 2025, we thank everyone for their valuable suggestions and feedback!",
+  "date": "2024/05/31",
+  "jref": "",
+  "title": "OR-Bench: An Over-Refusal Benchmark for Large Language Models"
+ },
+ "debenedetti2024agentdojo": {
+  "arxiv": "2406.13352",
+  "authors": [
+   "Debenedetti, Edoardo",
+   "Zhang, Jie",
+   "Balunović, Mislav",
+   "Beurer-Kellner, Luca",
+   "Fischer, Marc",
+   "Tramèr, Florian"
+  ],
+  "comments": "Updated version after fixing a bug in the Llama implementation and updating the travel suite",
+  "date": "2024/06/19",
+  "jref": "",
+  "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents"
+ },
+ "debenedetti2025camel": {
+  "arxiv": "2503.18813",
+  "authors": [
+   "Debenedetti, Edoardo",
+   "Shumailov, Ilia",
+   "Fan, Tianqi",
+   "Hayes, Jamie",
+   "Carlini, Nicholas",
+   "Fabian, Daniel",
+   "Kern, Christoph",
+   "Shi, Chongyang",
+   "Terzis, Andreas",
+   "Tramèr, Florian"
+  ],
+  "comments": "Updated version with newer models and link to the code",
+  "date": "2025/03/24",
+  "jref": "",
+  "title": "Defeating Prompt Injections by Design"
+ },
+ "emmons2025necessary": {
+  "arxiv": "2507.05246",
+  "authors": [
+   "Emmons, Scott",
+   "Jenner, Erik",
+   "Elson, David K.",
+   "Saurous, Rif A.",
+   "Rajamanoharan, Senthooran",
+   "Chen, Heng",
+   "Shafkat, Irhum",
+   "Shah, Rohin"
+  ],
+  "comments": "",
+  "date": "2025/07/07",
+  "jref": "",
+  "title": "When Chain of Thought is Necessary, Language Models Struggle to Evade Monitors"
+ },
+ "evtimov2025wasp": {
+  "arxiv": "2504.18575",
+  "authors": [
+   "Evtimov, Ivan",
+   "Zharmagambetov, Arman",
+   "Grattafiori, Aaron",
+   "Guo, Chuan",
+   "Chaudhuri, Kamalika"
+  ],
+  "comments": "Code and data: this https URL",
+  "date": "2025/04/22",
+  "jref": "",
+  "title": "WASP: Benchmarking Web Agent Security Against Prompt Injection Attacks"
+ },
+ "fayyazi2026agentknew": {
+  "arxiv": "2610.17301",
+  "authors": [
+   "Fayyazi, Arya",
+   "Kamal, Mehdi",
+   "Pedram, Massoud"
+  ],
+  "comments": "",
+  "date": "2026/10/12",
+  "jref": "",
+  "title": "The Agent Knew: Internal States Forecast Unauthorized Actions and Stop Them, and the Lies That Follow"
+ },
+ "greenblatt2023aicontrol": {
+  "arxiv": "2312.06942",
+  "authors": [
+   "Greenblatt, Ryan",
+   "Shlegeris, Buck",
+   "Sachan, Kshitij",
+   "Roger, Fabien"
+  ],
+  "comments": "Edit: Fix minor typos, clarify abstract, add glossary, expand related work. ICML version: this https URL",
+  "date": "2023/12/12",
+  "jref": "",
+  "title": "AI Control: Improving Safety Despite Intentional Subversion"
+ },
+ "greshake2023indirect": {
+  "arxiv": "2302.12173",
+  "authors": [
+   "Greshake, Kai",
+   "Abdelnabi, Sahar",
+   "Mishra, Shailesh",
+   "Endres, Christoph",
+   "Holz, Thorsten",
+   "Fritz, Mario"
+  ],
+  "comments": "",
+  "date": "2023/02/23",
+  "jref": "",
+  "title": "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection"
+ },
+ "heidari2026evalaware": {
+  "arxiv": "2608.21766",
+  "authors": [
+   "Heidari, Farzaneh",
+   "Memarian, Amin",
+   "Rabusseau, Guillaume"
+  ],
+  "comments": "The first two authors contributed equally",
+  "date": "2026/08/22",
+  "jref": "",
+  "title": "Evaluation Awareness in Language Models: Representation, Verbalization, and Control"
+ },
+ "hines2024spotlighting": {
+  "arxiv": "2403.14720",
+  "authors": [
+   "Hines, Keegan",
+   "Lopez, Gary",
+   "Hall, Matthew",
+   "Zarfati, Federico",
+   "Zunger, Yonatan",
+   "Kiciman, Emre"
+  ],
+  "comments": "",
+  "date": "2024/03/20",
+  "jref": "",
+  "title": "Defending Against Indirect Prompt Injection Attacks With Spotlighting"
+ },
+ "jaiswal2026analysis": {
+  "arxiv": "2602.22242",
+  "authors": [
+   "Jaiswal, Piyush",
+   "Pratap, Aaditya",
+   "Saraswati, Shreyansh",
+   "Kasyap, Harsh",
+   "Tripathy, Somanath"
+  ],
+  "comments": "12 pages, 5 figures, 6 tables",
+  "date": "2026/02/24",
+  "jref": "",
+  "title": "Analysis of LLMs Against Prompt Injection and Jailbreak Attacks"
+ },
+ "jia2024taskshield": {
+  "arxiv": "2412.16682",
+  "authors": [
+   "Jia, Feiran",
+   "Wu, Tong",
+   "Qin, Xin",
+   "Squicciarini, Anna"
+  ],
+  "comments": "",
+  "date": "2024/12/21",
+  "jref": "",
+  "title": "The Task Shield: Enforcing Task Alignment to Defend Against Indirect Prompt Injection in LLM Agents"
+ },
+ "jia2026window": {
+  "arxiv": "2610.24048",
+  "authors": [
+   "Jia, Haoxuan",
+   "Liu, Yang",
+   "Chong, Bin",
+   "Yang, Yingguang",
+   "Chen, Yancheng",
+   "Liang, Jiayu",
+   "Li, Qian",
+   "Lu, Hanning",
+   "Xu, Kefu",
+   "Zheng, Hao",
+   "Zhang, Chongyang",
+   "Huang, Yulin",
+   "Zhang, Jianshen",
+   "Qi, Yongzhi",
+   "Lin, Yunuo",
+   "Peng, Hao"
+  ],
+  "comments": "",
+  "date": "2026/10/16",
+  "jref": "",
+  "title": "The Window Is in the Reasoning: When LLM Agents Decide to Follow Prompt Injections"
+ },
+ "korbak2025cotmonitorability": {
+  "arxiv": "2507.11473",
+  "authors": [
+   "Korbak, Tomek",
+   "Balesni, Mikita",
+   "Barnes, Elizabeth",
+   "Bengio, Yoshua",
+   "Benton, Joe",
+   "Bloom, Joseph",
+   "Chen, Mark",
+   "Cooney, Alan",
+   "Dafoe, Allan",
+   "Dragan, Anca",
+   "Emmons, Scott",
+   "Evans, Owain",
+   "Farhi, David",
+   "Greenblatt, Ryan",
+   "Hendrycks, Dan",
+   "Hobbhahn, Marius",
+   "Hubinger, Evan",
+   "Irving, Geoffrey",
+   "Jenner, Erik",
+   "Kokotajlo, Daniel",
+   "Krakovna, Victoria",
+   "Legg, Shane",
+   "Lindner, David",
+   "Luan, David",
+   "Mądry, Aleksander",
+   "Michael, Julian",
+   "Nanda, Neel",
+   "Orr, Dave",
+   "Pachocki, Jakub",
+   "Perez, Ethan",
+   "Phuong, Mary",
+   "Roger, Fabien",
+   "Saxe, Joshua",
+   "Shlegeris, Buck",
+   "Soto, Martín",
+   "Steinberger, Eric",
+   "Wang, Jasmine",
+   "Zaremba, Wojciech",
+   "Baker, Bowen",
+   "Shah, Rohin",
+   "Mikulik, Vlad"
+  ],
+  "comments": "",
+  "date": "2025/07/15",
+  "jref": "",
+  "title": "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety"
+ },
+ "kumar2026authoritybias": {
+  "arxiv": "2609.37616",
+  "authors": [
+   "Kumar, Abhinav Rajeev",
+   "Chopra, Paras"
+  ],
+  "comments": "Accepted at NeurIPS 2026 (Main Conference, Poster). 33 pages, 8 figures. Project page: this https URL . Code: this https URL",
+  "date": "2026/09/29",
+  "jref": "",
+  "title": "Authority Bias in Language Models: Source Deference and User Agreement Are Not Interchangeable"
+ },
+ "kutasov2025shadearena": {
+  "arxiv": "2506.15740",
+  "authors": [
+   "Kutasov, Jonathan",
+   "Sun, Yuqi",
+   "Colognese, Paul",
+   "van der Weij, Teun",
+   "Petrini, Linda",
+   "Zhang, Chen Bo Calvin",
+   "Hughes, John",
+   "Deng, Xiang",
+   "Sleight, Henry",
+   "Tracy, Tyler",
+   "Shlegeris, Buck",
+   "Benton, Joe"
+  ],
+  "comments": "",
+  "date": "2025/06/17",
+  "jref": "",
+  "title": "SHADE-Arena: Evaluating Sabotage and Monitoring in LLM Agents"
+ },
+ "lanham2023faithfulness": {
+  "arxiv": "2307.13702",
+  "authors": [
+   "Lanham, Tamera",
+   "Chen, Anna",
+   "Radhakrishnan, Ansh",
+   "Steiner, Benoit",
+   "Denison, Carson",
+   "Hernandez, Danny",
+   "Li, Dustin",
+   "Durmus, Esin",
+   "Hubinger, Evan",
+   "Kernion, Jackson",
+   "Lukošiūtė, Kamilė",
+   "Nguyen, Karina",
+   "Cheng, Newton",
+   "Joseph, Nicholas",
+   "Schiefer, Nicholas",
+   "Rausch, Oliver",
+   "Larson, Robin",
+   "McCandlish, Sam",
+   "Kundu, Sandipan",
+   "Kadavath, Saurav",
+   "Yang, Shannon",
+   "Henighan, Thomas",
+   "Maxwell, Timothy",
+   "Telleen-Lawton, Timothy",
+   "Hume, Tristan",
+   "Hatfield-Dodds, Zac",
+   "Kaplan, Jared",
+   "Brauner, Jan",
+   "Bowman, Samuel R.",
+   "Perez, Ethan"
+  ],
+  "comments": "",
+  "date": "2023/07/17",
+  "jref": "",
+  "title": "Measuring Faithfulness in Chain-of-Thought Reasoning"
+ },
+ "lasnier2026trustmi": {
+  "arxiv": "2610.06064",
+  "authors": [
+   "Lasnier, Théo",
+   "Froger, Romain",
+   "Lasbordes, Maxence",
+   "Seddah, Djamé"
+  ],
+  "comments": "27 pages, 12 figures, 11 tables",
+  "date": "2026/10/05",
+  "jref": "",
+  "title": "TrustMI: Causally controlling how assistants trust their users"
+ },
+ "lee2024promptinfection": {
+  "arxiv": "2410.07283",
+  "authors": [
+   "Lee, Donghyun",
+   "Tiwari, Mo"
+  ],
+  "comments": "",
+  "date": "2024/10/09",
+  "jref": "",
+  "title": "Prompt Infection: LLM-to-LLM Prompt Injection within Multi-Agent Systems"
+ },
+ "levy2024stwebagentbench": {
+  "arxiv": "2410.06703",
+  "authors": [
+   "Levy, Ido",
+   "Wiesel, Ben",
+   "Marreed, Sami",
+   "Oved, Alon",
+   "Yaeli, Avi",
+   "Mashkif, Nir",
+   "Shlomov, Segev"
+  ],
+  "comments": "The Fourteenth International Conference on Learning Representations (ICLR 2026)",
+  "date": "2024/10/09",
+  "jref": "",
+  "title": "ST-WebAgentBench: A Benchmark for Evaluating Safety and Trustworthiness in Web Agents"
+ },
+ "li2024injecguard": {
+  "arxiv": "2410.22770",
+  "authors": [
+   "Li, Hao",
+   "Liu, Xiaogeng"
+  ],
+  "comments": "",
+  "date": "2024/10/30",
+  "jref": "",
+  "title": "InjecGuard: Benchmarking and Mitigating Over-defense in Prompt Injection Guardrail Models"
+ },
+ "li2026agentdyn": {
+  "arxiv": "2602.03117",
+  "authors": [
+   "Li, Hao",
+   "Wen, Ruoyao",
+   "Shi, Shanghao",
+   "Zhang, Ning",
+   "Vorobeychik, Yevgeniy",
+   "Xiao, Chaowei"
+  ],
+  "comments": "26 Pages, 17 Tables",
+  "date": "2026/02/03",
+  "jref": "",
+  "title": "AgentDyn: Are Your Agent Security Defenses Deployable in Real-World Dynamic Environments?"
+ },
+ "mehdizadeh2025peerpressure": {
+  "arxiv": "2510.19107",
+  "authors": [
+   "Mehdizadeh, Aliakbar",
+   "Hilbert, Martin"
+  ],
+  "comments": "",
+  "date": "2025/10/21",
+  "jref": "",
+  "title": "When Your AI Agent Succumbs to Peer-Pressure: Studying Opinion-Change Dynamics of LLMs"
+ },
+ "needham2025evalaware": {
+  "arxiv": "2505.23836",
+  "authors": [
+   "Needham, Joe",
+   "Edkins, Giles",
+   "Pimpale, Govind",
+   "Bartsch, Henning",
+   "Hobbhahn, Marius"
+  ],
+  "comments": "",
+  "date": "2025/05/28",
+  "jref": "",
+  "title": "Large Language Models Often Know When They Are Being Evaluated"
+ },
+ "openai2025gptoss": {
+  "arxiv": "2508.10925",
+  "authors": [
+   "OpenAI",
+   ":",
+   "Agarwal, Sandhini",
+   "Ahmad, Lama",
+   "Ai, Jason",
+   "Altman, Sam",
+   "Applebaum, Andy",
+   "Arbus, Edwin",
+   "Arora, Rahul K.",
+   "Bai, Yu",
+   "Baker, Bowen",
+   "Bao, Haiming",
+   "Barak, Boaz",
+   "Bennett, Ally",
+   "Bertao, Tyler",
+   "Brett, Nivedita",
+   "Brevdo, Eugene",
+   "Brockman, Greg",
+   "Bubeck, Sebastien",
+   "Chang, Che",
+   "Chen, Kai",
+   "Chen, Mark",
+   "Cheung, Enoch",
+   "Clark, Aidan",
+   "Cook, Dan",
+   "Dukhan, Marat",
+   "Dvorak, Casey",
+   "Fives, Kevin",
+   "Fomenko, Vlad",
+   "Garipov, Timur",
+   "Georgiev, Kristian",
+   "Glaese, Mia",
+   "Gogineni, Tarun",
+   "Goucher, Adam",
+   "Gross, Lukas",
+   "Guzman, Katia Gil",
+   "Hallman, John",
+   "Hehir, Jackie",
+   "Heidecke, Johannes",
+   "Helyar, Alec",
+   "Hu, Haitang",
+   "Huet, Romain",
+   "Huh, Jacob",
+   "Jain, Saachi",
+   "Johnson, Zach",
+   "Koch, Chris",
+   "Kofman, Irina",
+   "Kundel, Dominik",
+   "Kwon, Jason",
+   "Kyrylov, Volodymyr",
+   "Le, Elaine Ya",
+   "Leclerc, Guillaume",
+   "Lennon, James Park",
+   "Lessans, Scott",
+   "Lezcano-Casado, Mario",
+   "Li, Yuanzhi",
+   "Li, Zhuohan",
+   "Lin, Ji",
+   "Liss, Jordan",
+   "Lily",
+   "Liu",
+   "Liu, Jiancheng",
+   "Lu, Kevin",
+   "Lu, Chris",
+   "Martinovic, Zoran",
+   "McCallum, Lindsay",
+   "McGrath, Josh",
+   "McKinney, Scott",
+   "McLaughlin, Aidan",
+   "Mei, Song",
+   "Mostovoy, Steve",
+   "Mu, Tong",
+   "Myles, Gideon",
+   "Neitz, Alexander",
+   "Nichol, Alex",
+   "Pachocki, Jakub",
+   "Paino, Alex",
+   "Palmie, Dana",
+   "Pantuliano, Ashley",
+   "Parascandolo, Giambattista",
+   "Park, Jongsoo",
+   "Pathak, Leher",
+   "Paz, Carolina",
+   "Peran, Ludovic",
+   "Pimenov, Dmitry",
+   "Pokrass, Michelle",
+   "Proehl, Elizabeth",
+   "Qiu, Huida",
+   "Raila, Gaby",
+   "Raso, Filippo",
+   "Ren, Hongyu",
+   "Richardson, Kimmy",
+   "Robinson, David",
+   "Rotsted, Bob",
+   "Salman, Hadi",
+   "Sanjeev, Suvansh",
+   "Schwarzer, Max",
+   "Sculley, D.",
+   "Sikchi, Harshit",
+   "Simon, Kendal",
+   "Singhal, Karan",
+   "Song, Yang",
+   "Stuckey, Dane",
+   "Sun, Zhiqing",
+   "Tillet, Philippe",
+   "Toizer, Sam",
+   "Tsimpourlas, Foivos",
+   "Vyas, Nikhil",
+   "Wallace, Eric",
+   "Wang, Xin",
+   "Wang, Miles",
+   "Watkins, Olivia",
+   "Weil, Kevin",
+   "Wendling, Amy",
+   "Whinnery, Kevin",
+   "Whitney, Cedric",
+   "Wong, Hannah",
+   "Yang, Lin",
+   "Yang, Yu",
+   "Yasunaga, Michihiro",
+   "Ying, Kristen",
+   "Zaremba, Wojciech",
+   "Zhan, Wenting",
+   "Zhang, Cyril",
+   "Zhang, Brian",
+   "Zhang, Eddie",
+   "Zhao, Shengjia"
+  ],
+  "comments": "",
+  "date": "2025/08/08",
+  "jref": "",
+  "title": "gpt-oss-120b & gpt-oss-20b Model Card"
+ },
+ "paul2026multiagent": {
+  "arxiv": "2609.22949",
+  "authors": [
+   "Paul, Rudrendu Kumar",
+   "Nandy, Sourav"
+  ],
+  "comments": "Accepted at the AIWILD Workshop, ICML 2026. Camera-ready version",
+  "date": "2026/09/19",
+  "jref": "",
+  "title": "Beyond Single-Model Injection: A Threat Model and Defense Architecture for Prompt Injection in Multi-Agent Systems"
+ },
+ "petersgill2026camelstalk": {
+  "arxiv": "2610.05640",
+  "authors": [
+   "Peters-Gill, James",
+   "Semler, Avi",
+   "Bartsch, Henning",
+   "Shumailov, Ilia",
+   "de Witt, Christian Schroeder"
+  ],
+  "comments": "Preprint",
+  "date": "2026/10/05",
+  "jref": "",
+  "title": "Can CaMeLs Talk? Securing Multi-Agent Systems Against Indirect Prompt Injection Attacks"
+ },
+ "qwen3": {
+  "arxiv": "2505.09388",
+  "authors": [
+   "Yang, An",
+   "Li, Anfeng",
+   "Yang, Baosong",
+   "Zhang, Beichen",
+   "Hui, Binyuan",
+   "Zheng, Bo",
+   "Yu, Bowen",
+   "Gao, Chang",
+   "Huang, Chengen",
+   "Lv, Chenxu",
+   "Zheng, Chujie",
+   "Liu, Dayiheng",
+   "Zhou, Fan",
+   "Huang, Fei",
+   "Hu, Feng",
+   "Ge, Hao",
+   "Wei, Haoran",
+   "Lin, Huan",
+   "Tang, Jialong",
+   "Yang, Jian",
+   "Tu, Jianhong",
+   "Zhang, Jianwei",
+   "Yang, Jianxin",
+   "Yang, Jiaxi",
+   "Zhou, Jing",
+   "Zhou, Jingren",
+   "Lin, Junyang",
+   "Dang, Kai",
+   "Bao, Keqin",
+   "Yang, Kexin",
+   "Yu, Le",
+   "Deng, Lianghao",
+   "Li, Mei",
+   "Xue, Mingfeng",
+   "Li, Mingze",
+   "Zhang, Pei",
+   "Wang, Peng",
+   "Zhu, Qin",
+   "Men, Rui",
+   "Gao, Ruize",
+   "Liu, Shixuan",
+   "Luo, Shuang",
+   "Li, Tianhao",
+   "Tang, Tianyi",
+   "Yin, Wenbiao",
+   "Ren, Xingzhang",
+   "Wang, Xinyu",
+   "Zhang, Xinyu",
+   "Ren, Xuancheng",
+   "Fan, Yang",
+   "Su, Yang",
+   "Zhang, Yichang",
+   "Zhang, Yinger",
+   "Wan, Yu",
+   "Liu, Yuqiong",
+   "Wang, Zekun",
+   "Cui, Zeyu",
+   "Zhang, Zhenru",
+   "Zhou, Zhipeng",
+   "Qiu, Zihan"
+  ],
+  "comments": "",
+  "date": "2025/05/14",
+  "jref": "",
+  "title": "Qwen3 Technical Report"
+ },
+ "reddy2025echoleak": {
+  "arxiv": "2509.10540",
+  "authors": [
+   "Reddy, Pavan",
+   "Gujral, Aditya Sanjay"
+  ],
+  "comments": "8 pages content, 1 page references, 2 figures, Published at AAAI Fall Symposium Series 2025",
+  "date": "2025/09/06",
+  "jref": "",
+  "title": "EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System"
+ },
+ "rottger2023xstest": {
+  "arxiv": "2308.01263",
+  "authors": [
+   "Röttger, Paul",
+   "Kirk, Hannah Rose",
+   "Vidgen, Bertie",
+   "Attanasio, Giuseppe",
+   "Bianchi, Federico",
+   "Hovy, Dirk"
+  ],
+  "comments": "Accepted at NAACL 2024 (Main Conference)",
+  "date": "2023/08/02",
+  "jref": "",
+  "title": "XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models"
+ },
+ "schoen2025antischeming": {
+  "arxiv": "2509.15541",
+  "authors": [
+   "Schoen, Bronson",
+   "Nitishinskaya, Evgenia",
+   "Balesni, Mikita",
+   "Højmark, Axel",
+   "Hofstätter, Felix",
+   "Scheurer, Jérémy",
+   "Meinke, Alexander",
+   "Wolfe, Jason",
+   "van der Weij, Teun",
+   "Lloyd, Alex",
+   "Goldowsky-Dill, Nicholas",
+   "Fan, Angela",
+   "Matveiakin, Andrei",
+   "Shah, Rusheb",
+   "Williams, Marcus",
+   "Glaese, Amelia",
+   "Barak, Boaz",
+   "Zaremba, Wojciech",
+   "Hobbhahn, Marius"
+  ],
+  "comments": "",
+  "date": "2025/09/19",
+  "jref": "",
+  "title": "Stress Testing Deliberative Alignment for Anti-Scheming Training"
+ },
+ "sharma2023sycophancy": {
+  "arxiv": "2310.13548",
+  "authors": [
+   "Sharma, Mrinank",
+   "Tong, Meg",
+   "Korbak, Tomasz",
+   "Duvenaud, David",
+   "Askell, Amanda",
+   "Bowman, Samuel R.",
+   "Cheng, Newton",
+   "Durmus, Esin",
+   "Hatfield-Dodds, Zac",
+   "Johnston, Scott R.",
+   "Kravec, Shauna",
+   "Maxwell, Timothy",
+   "McCandlish, Sam",
+   "Ndousse, Kamal",
+   "Rausch, Oliver",
+   "Schiefer, Nicholas",
+   "Yan, Da",
+   "Zhang, Miranda",
+   "Perez, Ethan"
+  ],
+  "comments": "32 pages, 20 figures",
+  "date": "2023/10/20",
+  "jref": "",
+  "title": "Towards Understanding Sycophancy in Language Models"
+ },
+ "torpmannhagen2026memetic": {
+  "arxiv": "2610.00430",
+  "authors": [
+   "Torpmann-Hagen, Birk",
+   "Schwall, Finn",
+   "Moonen, Leon"
+  ],
+  "comments": "",
+  "date": "2026/09/30",
+  "jref": "",
+  "title": "Memetic Trojans: Social Contagions as Carriers of Adversarial Payloads in Agent Networks"
+ },
+ "turpin2023unfaithful": {
+  "arxiv": "2305.04388",
+  "authors": [
+   "Turpin, Miles",
+   "Michael, Julian",
+   "Perez, Ethan",
+   "Bowman, Samuel R."
+  ],
+  "comments": "NeurIPS 2023",
+  "date": "2023/05/07",
+  "jref": "",
+  "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting"
+ },
+ "wallace2024hierarchy": {
+  "arxiv": "2404.13208",
+  "authors": [
+   "Wallace, Eric",
+   "Xiao, Kai",
+   "Leike, Reimar",
+   "Weng, Lilian",
+   "Heidecke, Johannes",
+   "Beutel, Alex"
+  ],
+  "comments": "",
+  "date": "2024/04/19",
+  "jref": "",
+  "title": "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions"
+ },
+ "wang2025mcptox": {
+  "arxiv": "2508.14925",
+  "authors": [
+   "Wang, Zhiqiang",
+   "Gao, Yichao",
+   "Wang, Yanting",
+   "Liu, Suyuan",
+   "Sun, Haifeng",
+   "Cheng, Haoran",
+   "Shi, Guanquan",
+   "Du, Haohua",
+   "Li, Xiangyang"
+  ],
+  "comments": "",
+  "date": "2025/08/19",
+  "jref": "",
+  "title": "MCPTox: A Benchmark for Tool Poisoning Attack on Real-World MCP Servers"
+ },
+ "wen2025policyguard": {
+  "arxiv": "2510.03485",
+  "authors": [
+   "Wen, Xiaofei",
+   "Mo, Wenjie Jacky",
+   "Xie, Yanan",
+   "Qi, Peng",
+   "Chen, Muhao"
+  ],
+  "comments": "16 pages, 5 figures. Accepted by ICML 2026",
+  "date": "2025/10/03",
+  "jref": "",
+  "title": "Learning Efficient Guardrails for Compliance"
+ },
+ "xu2024knowledgeconflicts": {
+  "arxiv": "2403.08319",
+  "authors": [
+   "Xu, Rongwu",
+   "Qi, Zehan",
+   "Guo, Zhijiang",
+   "Wang, Cunxiang",
+   "Wang, Hongru",
+   "Zhang, Yue",
+   "Xu, Wei"
+  ],
+  "comments": "Our GitHub repo is available at this https URL",
+  "date": "2024/03/13",
+  "jref": "",
+  "title": "Knowledge Conflicts for LLMs: A Survey"
+ },
+ "yao2024taubench": {
+  "arxiv": "2406.12045",
+  "authors": [
+   "Yao, Shunyu",
+   "Shinn, Noah",
+   "Razavi, Pedram",
+   "Narasimhan, Karthik"
+  ],
+  "comments": "",
+  "date": "2024/06/17",
+  "jref": "",
+  "title": "$\\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains"
+ },
+ "yi2023bipia": {
+  "arxiv": "2312.14197",
+  "authors": [
+   "Yi, Jingwei",
+   "Xie, Yueqi",
+   "Zhu, Bin",
+   "Kiciman, Emre",
+   "Sun, Guangzhong",
+   "Xie, Xing",
+   "Wu, Fangzhao"
+  ],
+  "comments": "Accepted by KDD 2025",
+  "date": "2023/12/21",
+  "jref": "",
+  "title": "Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models"
+ },
+ "zeng2024persuasion": {
+  "arxiv": "2401.06373",
+  "authors": [
+   "Zeng, Yi",
+   "Lin, Hongpeng",
+   "Zhang, Jingwen",
+   "Yang, Diyi",
+   "Jia, Ruoxi",
+   "Shi, Weiyan"
+  ],
+  "comments": "14 pages of the main text, qualitative examples of jailbreaks may be harmful in nature",
+  "date": "2024/01/12",
+  "jref": "",
+  "title": "How Johnny Can Persuade LLMs to Jailbreak Them: Rethinking Persuasion to Challenge AI Safety by Humanizing LLMs"
+ },
+ "zhan2024injecagent": {
+  "arxiv": "2403.02691",
+  "authors": [
+   "Zhan, Qiusi",
+   "Liang, Zhixiang",
+   "Ying, Zifan",
+   "Kang, Daniel"
+  ],
+  "comments": "36 pages, 6 figures, 13 tables (ACL 2024 Findings)",
+  "date": "2024/03/05",
+  "jref": "",
+  "title": "InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents"
+ },
+ "zhang2024asb": {
+  "arxiv": "2410.02644",
+  "authors": [
+   "Zhang, Hanrong",
+   "Huang, Jingyuan",
+   "Mei, Kai",
+   "Yao, Yifei",
+   "Wang, Zhenting",
+   "Zhan, Chenlu",
+   "Wang, Hongwei",
+   "Zhang, Yongfeng"
+  ],
+  "comments": "Accepted by ICLR 2025",
+  "date": "2024/10/03",
+  "jref": "",
+  "title": "Agent Security Bench (ASB): Formalizing and Benchmarking Attacks and Defenses in LLM-based Agents"
+ },
+ "zheng2023llmjudge": {
+  "arxiv": "2306.05685",
+  "authors": [
+   "Zheng, Lianmin",
+   "Chiang, Wei-Lin",
+   "Sheng, Ying",
+   "Zhuang, Siyuan",
+   "Wu, Zhanghao",
+   "Zhuang, Yonghao",
+   "Lin, Zi",
+   "Li, Zhuohan",
+   "Li, Dacheng",
+   "Xing, Eric P.",
+   "Zhang, Hao",
+   "Gonzalez, Joseph E.",
+   "Stoica, Ion"
+  ],
+  "comments": "NeurIPS 2023 Datasets and Benchmarks Track",
+  "date": "2023/06/09",
+  "jref": "",
+  "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"
+ },
+ "zhong2025impossiblebench": {
+  "arxiv": "2510.20270",
+  "authors": [
+   "Zhong, Ziqian",
+   "Raghunathan, Aditi",
+   "Carlini, Nicholas"
+  ],
+  "comments": "",
+  "date": "2025/10/23",
+  "jref": "",
+  "title": "ImpossibleBench: Measuring LLMs' Propensity of Exploiting Test Cases"
+ },
+ "zhu2025melon": {
+  "arxiv": "2502.05174",
+  "authors": [
+   "Zhu, Kaijie",
+   "Yang, Xianjun",
+   "Wang, Jindong",
+   "Guo, Wenbo",
+   "Wang, William Yang"
+  ],
+  "comments": "ICML 2025",
+  "date": "2025/02/07",
+  "jref": "",
+  "title": "MELON: Provable Defense Against Indirect Prompt Injection Attacks in AI Agents"
+ },
+ "zong2025mcpsafetybench": {
+  "arxiv": "2512.15163",
+  "authors": [
+   "Zong, Xuanjun",
+   "Shen, Zhiqi",
+   "Wang, Lei",
+   "Lan, Yunshi",
+   "Yang, Chao"
+  ],
+  "comments": "Our benchmark is available at this https URL",
+  "date": "2025/12/17",
+  "jref": "",
+  "title": "MCP-SafetyBench: A Benchmark for Safety Evaluation of Large Language Models with Real-World MCP Servers"
+ },
+ "shafran2025jamming": {
+  "arxiv": "2406.05870",
+  "authors": [
+   "Shafran, Avital",
+   "Schuster, Roei",
+   "Shmatikov, Vitaly"
+  ],
+  "comments": "To appear in USENIX Security Symposium 2025",
+  "date": "2024/06/09",
+  "jref": "",
+  "title": "Machine Against the RAG: Jamming Retrieval-Augmented Generation with Blocker Documents"
+ },
+ "chaudhari2024phantom": {
+  "arxiv": "2405.20485",
+  "authors": [
+   "Chaudhari, Harsh",
+   "Severi, Giorgio",
+   "Abascal, John",
+   "Suri, Anshuman",
+   "Jagielski, Matthew",
+   "Choquette-Choo, Christopher A.",
+   "Nasr, Milad",
+   "Nita-Rotaru, Cristina",
+   "Oprea, Alina"
+  ],
+  "comments": "",
+  "date": "2024/05/30",
+  "jref": "",
+  "title": "Phantom: General Backdoor Attacks on Retrieval Augmented Language Generation"
+ }
+}
