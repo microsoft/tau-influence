@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 # Build the CAIS submission.
 #
 #   make          -- build main.pdf

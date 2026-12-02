@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Frontier-model extension helpers (pre-registration amendment items 22 and 23).
 
 Every remote agent model-mode listed in ``config/experiment.yaml`` (``frontier_extension``,

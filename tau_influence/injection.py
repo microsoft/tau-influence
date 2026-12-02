@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Injection harness (components.md, component 1: H-1 to H-8).
 
 ``Injector.attach(orch)`` wraps two methods of one τ³ ``Orchestrator`` instance; τ³ source is

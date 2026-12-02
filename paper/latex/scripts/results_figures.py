@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Generate the result figures from data/wave1-analysis.json and the frontier files.
 
 Writes one PNG per wave-1 hypothesis contrast, H3.png and forest.png to

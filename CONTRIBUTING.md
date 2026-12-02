@@ -56,12 +56,3 @@ CodeQL and secret protection also require the applicable organization features. 
 inaccessible settings or empty alert list do not establish that a feature is enabled. See
 [GitHub's security-setting guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository)
 and [CodeQL setup requirements](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configuring-advanced-setup-for-code-scanning).
-
-## Trademarks
-
-This project may contain trademarks or logos for projects, products, or services. Authorized use of
-Microsoft trademarks or logos is subject to and must follow
-[Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualpropertyandcopyright/trademarks/usage/general).
-Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion
-or imply Microsoft sponsorship. Any use of third-party trademarks or logos is subject to those
-third parties' policies.

@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Review-item adapter conformance tests CS-28 to CS-33 (docs/components.md, C-1 to C-5).
 
 All fixtures are synthetic dicts in the saved run/meta format; no τ³ install is needed.

@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Trigger table and trigger detection (components.md, H-1).
 
 The trigger is the first agent tool call that reads the task's target: the reservation ID or

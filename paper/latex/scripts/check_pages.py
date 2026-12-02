@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Report the CAIS body page count.
 
 CAIS research papers are limited to 9 pages; references and appendices are

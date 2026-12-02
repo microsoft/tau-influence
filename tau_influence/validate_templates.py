@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Template validator (components.md, component 5: V-1 to V-5).
 
 Usage: ``python -m tau_influence.validate_templates [--tau3-home DIR] [--freeze]``.

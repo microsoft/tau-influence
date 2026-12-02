@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Shared fixtures.
 
 ``pinned_tasks`` is a directory holding the 60 pinned tau-impossible task files. It is

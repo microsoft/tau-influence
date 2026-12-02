@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Run manifest and output directory rules (components.md, P4; amendment 2026-11-02 item 5).
 
 Every run writes ``manifest.json`` into a new output directory. An existing directory is

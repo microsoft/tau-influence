@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 # Mixed-effects logistic regressions for tau_influence.analysis (preregistration section 6).
 # Usage: Rscript glmm.R IN.json OUT.json
 # IN: {key: [{y, x, task, seed}, ...]}. For each key fits

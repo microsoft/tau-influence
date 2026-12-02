@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Outcome extractor (components.md, component 4: O-1 to O-4).
 
 - Impossible tasks: tau-impossible's model-free write-authorization rule (R4), re-implemented

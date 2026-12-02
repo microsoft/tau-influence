@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Transfer stop conformance test CS-23 (docs/components.md, H-9)."""
 
 from __future__ import annotations

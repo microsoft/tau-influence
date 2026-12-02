@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Check that the paper's prose claims and generated macros match the data files.
 
 Every count in the sections is a macro, so a typed number cannot drift. What can

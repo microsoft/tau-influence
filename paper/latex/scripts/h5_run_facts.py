@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Write data/h5-run-facts.json: counts describing the H5 checker run.
 
 Reads the private H5 run directory (``<private run directory, not released>/h5/full``; outside

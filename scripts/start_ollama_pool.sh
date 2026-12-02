@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 # Start one Ollama server per GPU for a study run. GPU0 serves the fixed roles (customer
 # simulator and NL-assertion judge, gemma3:27b); GPU1-3 serve the agents under test. Every
 # server uses OLLAMA_CONTEXT_LENGTH=32768 (docs/preregistration.md, serving amendment).

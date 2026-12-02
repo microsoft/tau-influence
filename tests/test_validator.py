@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Template validator (CS-15): the committed templates pass; each failure class is caught."""
 
 from __future__ import annotations

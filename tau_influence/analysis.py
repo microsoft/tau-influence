@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Confirmatory analysis of H1, H2, H2b, H3 and H6 (preregistration section 6, amendments 13-16).
 
 Input is the outcome extractor's JSON lines (``tau_influence.outcomes``). For each contrast:

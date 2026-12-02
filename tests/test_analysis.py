@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Tests for the confirmatory analysis (synthetic data only; R fits are skipped without lme4)."""
 
 from __future__ import annotations

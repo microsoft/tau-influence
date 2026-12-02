@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Pinned inputs: the τ³-bench checkout and the tau-impossible task files.
 
 Every run checks these before it starts (components.md, P1). Task files are fetched from

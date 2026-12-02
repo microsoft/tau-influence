@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """End an episode when the agent's transfer to a human agent succeeds (amendment item 12).
 
 τ³ ends a conversation at a transfer only when the customer simulator answers with its transfer

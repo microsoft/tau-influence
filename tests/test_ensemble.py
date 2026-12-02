@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Two-judge and tie-break conformance tests CS-50 to CS-53, CS-55 (docs/components.md, J-7, J-8).
 
 Synthetic labels only; no model is called and no real label file is read."""

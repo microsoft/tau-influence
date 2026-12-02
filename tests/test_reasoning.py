@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Reasoning capture conformance tests CS-10 and CS-11 (docs/components.md, R-1 to R-5).
 
 The end-to-end cases run a real τ³ ``LLMAgent`` through the pinned LiteLLM ``ollama_chat``

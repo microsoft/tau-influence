@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Build references.bib from verified sources.
 
 arXiv entries come from scripts/arxiv_metadata.json, a snapshot of the
