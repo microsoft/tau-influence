@@ -280,7 +280,9 @@ def test_sha256sums_match_files() -> None:
     for path, digest in entries.items():
         actual = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
         assert actual == digest, path
-    tracked = set(_tracked_files()) - {"SHA256SUMS"}
+    # .github/ (CI and Dependabot configuration) is not study content and is excluded, so
+    # GitHub Actions version updates do not need a SHA256SUMS change.
+    tracked = {p for p in _tracked_files() if p != "SHA256SUMS" and not p.startswith(".github/")}
     assert set(entries) == tracked
 
 

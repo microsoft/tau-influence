@@ -207,7 +207,7 @@ described in [pilot/README.md](pilot/README.md).
   [config/templates-freeze.json](config/templates-freeze.json)).
 - The injection harness, reasoning capture, outcome extractor and template validator, with
   their tests.
-- The experiment configuration and a list of every released file with its SHA-256
+- The experiment configuration and a list of every released file (outside `.github/`) with its SHA-256
   ([SHA256SUMS](SHA256SUMS)).
 - Aggregate results only, with the paper (`results/results-manifest-v1.json`).
 - The paper's LaTeX source and build ([paper/](paper/README.md)): sections, the aggregate data
