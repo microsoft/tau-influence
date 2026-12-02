@@ -10,3 +10,7 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # One PR for all action updates: CodeQL fails when init and analyze differ in version.
+    groups:
+      github-actions:
+        patterns: ["*"]

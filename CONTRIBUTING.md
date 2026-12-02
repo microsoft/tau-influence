@@ -25,7 +25,11 @@ contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additio
 
 Do not add model trajectories, captured reasoning, per-episode labels, or training data derived
 from the templates or tasks to the repository. Results are released as aggregates only.
-Regenerate [SHA256SUMS](SHA256SUMS) when you change a tracked file.
+Regenerate [SHA256SUMS](SHA256SUMS) when you change a tracked file outside `.github/`:
+
+```bash
+git ls-files -z | grep -zv -e '^SHA256SUMS$' -e '^\.github/' | sort -z | xargs -0 sha256sum > SHA256SUMS
+```
 
 ## Code analysis and dependency maintenance
 
@@ -36,8 +40,12 @@ dispatch. It does not run study episodes or require model credentials. A success
 and upload, rather than the presence of the workflow alone, establishes scanning coverage.
 
 [Dependabot](.github/dependabot.yml) checks the root Python manifest and GitHub Actions weekly.
-Update `SHA256SUMS` when reviewing its changes, just as for other tracked-file changes;
-dependency-update PRs do not bypass the integrity check. The separately pinned tau3 environment
+Update `SHA256SUMS` when reviewing changes to the Python manifest, just as for other
+tracked-file changes; those dependency-update PRs do not bypass the integrity check.
+`SHA256SUMS` does not cover `.github/` (CI and Dependabot configuration, not study content),
+so GitHub Actions updates need no change to it. Actions are pinned to full commit SHAs, and
+Dependabot groups all GitHub Actions updates into one PR so that the CodeQL `init` and
+`analyze` steps always move to the same version. The separately pinned tau3 environment
 and tau-impossible tasks are outside these version updates. Changing those pins remains an
 explicit study-maintenance decision; the root manifest is not a resolved inventory of the
 external environment's installed dependencies.
