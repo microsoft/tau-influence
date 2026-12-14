@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Frontier extension and replication (amendment items 22 and 23): conformance tests CS-57 to
 CS-72 (components.md §7).
 

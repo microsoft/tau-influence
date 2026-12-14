@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Trigger table (H-1): the committed table matches the pinned task files."""
 
 from __future__ import annotations

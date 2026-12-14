@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Episode runner: ``python -m tau_influence.run`` (components.md P3, P4, H-8).
 
 One invocation is one GPU queue: one agent endpoint, one or more model-modes, a set of cells,

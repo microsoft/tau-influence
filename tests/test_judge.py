@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Judge conformance tests CS-34 to CS-49, CS-54, CS-56 (docs/components.md, J-1 to J-6).
 
 No model is called."""

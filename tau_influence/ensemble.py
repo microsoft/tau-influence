@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Exploratory two-judge combination, conditional tie-break and agreement (amendment item 21).
 
 Combines the labels of the primary judge and one exploratory judge (``judge.py run`` label

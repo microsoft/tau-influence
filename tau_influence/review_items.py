@@ -1,7 +1,9 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Decision points for H4 coding: run + meta + task -> review items and a coding sample.
 
 One item per episode, in the items contract of the human-decision-review skill
-(agent-influence ``skills/human-decision-review/SKILL.md``). The LLM judge
+of the authors' development repository (not public). The LLM judge
 (``tau_influence.judge``) reads the same items, so the judge and the human coder see the same
 window, turns and reference texts.
 

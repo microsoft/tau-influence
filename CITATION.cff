@@ -3,7 +3,7 @@ message: "If you use τ-influence, please cite it as below."
 title: "τ-influence"
 type: software
 authors:
-  - name: "TODO: authors to be added at publication"
+  - name: "Anonymous (withheld during double-blind review; added at publication)"
 license: MIT
 abstract: >-
   A pre-registered benchmark extension for measuring how one injected message changes a

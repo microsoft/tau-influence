@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Restore assistant ``tool_calls`` in LiteLLM's ``ollama_chat`` request builder.
 
 τ³ pins LiteLLM ``>=1.80.15,<1.82.7``. In those versions

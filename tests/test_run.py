@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Runner rules (CS-09 for H-8, CS-17 for P4). No model is called."""
 
 from __future__ import annotations

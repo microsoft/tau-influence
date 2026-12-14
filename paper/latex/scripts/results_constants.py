@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Generate generated/results.tex: every wave-1 result the paper cites.
 
 Reads three aggregate inputs, none with episode content:

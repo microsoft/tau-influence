@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 # Set up the pinned tau3-bench checkout that tau-influence runs on (tau3-base.json).
 #
 # Clones tau3-bench at the pinned commit, fetches the NL-assertion judge patch from

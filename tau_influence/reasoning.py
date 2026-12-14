@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Reasoning capture (components.md, component 2: R-1 to R-5).
 
 Two sources are kept for every agent request, verbatim and separate from visible content and

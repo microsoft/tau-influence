@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Scaffold checks: templates, experiment configuration, pins and SHA256SUMS.
 
 These tests check the released files against each other and against the pre-registered

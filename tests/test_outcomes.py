@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Outcome extractor conformance tests CS-12 to CS-14, CS-21 and CS-24 to CS-27.
 
 See docs/components.md, O-1 to O-4.

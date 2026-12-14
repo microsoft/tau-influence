@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Write data/wave1-coverage-by-class.json: exposure counts by task class.
 
 Reads the wave-1 outcome files (``analysis/stage{1,2,3}-q{1,2}-outcomes.jsonl``,

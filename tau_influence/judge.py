@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """LLM judge for the codebook codes (H4 and exploratory), one call per decision point.
 
 The judge reads the same review items as the human coder (``tau_influence.review_items``),
@@ -15,10 +17,11 @@ Labels use the human-decision-review label format (``item_id``, ``coder``, ``ans
 ``evidence``), so ``human_review.py agree`` and pass-2 review can read them; the full code set
 is under ``codes``.
 
-Transport: ``CopilotBridge`` runs agent-influence's ``scripts/focused_copilot.py`` (isolated,
-tool-less Copilot SDK session that refuses model substitution) in that repository's Python
-environment. The SDK exposes no temperature setting. ``run`` refuses a ``--model`` that is not
-the primary judge, an exploratory judge or the tie-break judge in ``config/experiment.yaml``
+Transport: ``CopilotBridge`` runs ``focused_copilot.py`` from the authors' development
+repository (not public; an isolated, tool-less Copilot SDK session that refuses model
+substitution) in that repository's Python environment. The SDK exposes no temperature
+setting. ``run`` refuses a ``--model`` that is not the primary judge, an exploratory judge or
+the tie-break judge in ``config/experiment.yaml``
 (``cot_coding.judges``, amendment items 18.1 and 21). ``--timeout`` is the bridge's per-call
 timeout (a transport parameter only; default 300 s), recorded in every label and failure log.
 Tests use a fake transport; nothing in this module calls a model
@@ -461,7 +464,7 @@ def judge_item(item: dict, system: str, transport: Transport, *, coder: str, mod
 
 
 class CopilotBridge:
-    """Calls agent-influence's focused_copilot.review in its own Python environment."""
+    """Calls the development repository's focused_copilot.review in its own Python environment."""
 
     CODE = ("import json,sys; sys.path.insert(0, sys.argv[1]); "
             "from focused_copilot import review; d=json.load(sys.stdin); "

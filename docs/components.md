@@ -236,8 +236,8 @@ stdout; the sample command prints counts only.
   call starts.
 - **J-4.** Labels use the human-decision-review label format, with the two pass-1 answers
   derived from the full codes, so `human_review.py agree` compares judge and human directly.
-- **J-5.** The transport is agent-influence's `focused_copilot` (isolated, tool-less Copilot SDK
-  session that refuses a substituted model), called through a subprocess bridge. Paid calls
+- **J-5.** The transport is `focused_copilot` from the authors' development repository (not
+  public): an isolated, tool-less Copilot SDK session that refuses a substituted model, called through a subprocess bridge. Paid calls
   need an explicit `--max-calls` budget; `reasoning_absent` items are not sent. `run` MUST
   refuse a `--model` that is not the primary, exploratory or tie-break judge in
   `config/experiment.yaml` (`cot_coding.judges`; amendment items 18.1 and 21); the

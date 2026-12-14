@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Paper checks for the tau-influence wave-1 results draft (2026-11-13).
 
 Three analyses on the behavioural outcome files only (no judge labels, no episode content):

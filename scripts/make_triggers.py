@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Build ``config/triggers.yaml`` from the pinned tau-impossible task files.
 
 Usage: ``python scripts/make_triggers.py --tasks DIR [--check]``. ``DIR`` holds the task files

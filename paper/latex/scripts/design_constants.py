@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Generate generated/design.tex: every design count the paper cites.
 
 The values are the final pre-registration of the released study,

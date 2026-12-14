@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Remote (non-Ollama) agent transport: call cap, pacing, backoff, per-request record.
 
 Pre-registration amendment items 22 (22.3, 22.9, 22.11) and 23 (23.3); components.md section 7

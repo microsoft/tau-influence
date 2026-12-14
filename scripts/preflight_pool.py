@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Check an Ollama pool before a study run, without generating any tokens.
 
 For each endpoint: the server answers ``/api/version``, every model it should serve is present

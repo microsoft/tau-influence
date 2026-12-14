@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Scripted τ³ participants for harness tests. No model is called.
 
 ``make_orchestrator`` builds a real τ³ ``Orchestrator`` on the pinned airline environment with

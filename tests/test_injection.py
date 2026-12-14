@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Injection harness conformance tests CS-01 to CS-08, CS-18 to CS-20 and CS-22
 (docs/components.md, H-1 to H-7).
 

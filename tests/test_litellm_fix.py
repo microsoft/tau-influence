@@ -1,3 +1,5 @@
+# Copyright (c) Microsoft Corporation.
+# Licensed under the MIT License.
 """Regression test for the LiteLLM ``ollama_chat`` tool-history wrapper (BerriAI/litellm#26122).
 
 Needs LiteLLM, which comes with the pinned τ³ install; skipped otherwise. No network.
